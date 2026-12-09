@@ -30,6 +30,12 @@
   <dependencies>
     <dependency><groupId>com.ash.drishtiplatform.ai</groupId><artifactId>drishti-ai-api</artifactId></dependency>
     <dependency><groupId>com.ash.drishtiplatform.api</groupId><artifactId>drishti-plugin-api</artifactId></dependency>
+    <!-- named here, no longer inherited from the plugin API (i10 W3: the API jar carries only what the contract needs) -->
+    <dependency><groupId>com.ash.drishtiplatform.tools</groupId><artifactId>tools-concurrent</artifactId></dependency>
+    <dependency><groupId>com.ash.drishtiplatform.tools</groupId><artifactId>tools-net</artifactId></dependency>
+    <dependency><groupId>com.ash.drishtiplatform.tools</groupId><artifactId>tools-settings</artifactId></dependency>
+    <dependency><groupId>com.fasterxml.jackson.core</groupId><artifactId>jackson-databind</artifactId></dependency>
+    <dependency><groupId>com.fasterxml.jackson.dataformat</groupId><artifactId>jackson-dataformat-yaml</artifactId></dependency>
         <dependency><groupId>org.springframework.ai</groupId><artifactId>spring-ai-starter-model-openai</artifactId></dependency>
     <!-- AWS Bedrock (type: bedrock): the runtime and control-plane modules and the JDK's HTTP clients only, as the S3 plugin does (no Netty, no bundle) -->
     <dependency>
