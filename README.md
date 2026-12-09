@@ -13,8 +13,9 @@ Its users are the Drishti framework (kernel and modules), Drishti Rupaka (genera
 
 ## Status
 
-Design. The code does not live here yet: today it is in the Drishti kernel (`kernel/drishti-ai`, `config/ai`, `config/mcp`).
-The extraction is planned as an early wave of Drishti i10 and is a mechanical move.
+Wave W1 of Drishti i10, in progress. The Java code is here: `java/drishti-ai` (group `com.ash.drishtiplatform.ai`, package
+`com.ash.drishtiplatform.ai`, version 0.1.0-SNAPSHOT; build with `java/mvnw`), imported with its history from the framework's
+`kernel/drishti-ai`, plus `config/ai` and `config/mcp`. The framework still carries its own copy until its server reaches AI through a port.
 
 ## Documents
 
