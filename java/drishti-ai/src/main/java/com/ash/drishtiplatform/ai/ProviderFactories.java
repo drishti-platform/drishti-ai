@@ -15,11 +15,13 @@
  */
 package com.ash.drishtiplatform.ai;
 
+import com.ash.drishtiplatform.ai.api.ProviderFactory;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ServiceLoader;
 
-/** The provider types installed: those listed in {@code META-INF/services/com.ash.drishtiplatform.ai.ProviderFactory}, then any given. */
+/** The provider types installed: those listed in {@code META-INF/services/com.ash.drishtiplatform.ai.api.ProviderFactory}, then any given. */
 public final class ProviderFactories {
 
     private ProviderFactories() {}

@@ -15,15 +15,21 @@
  */
 package com.ash.drishtiplatform.ai.llm;
 
-import com.ash.drishtiplatform.ai.Capability;
-import com.ash.drishtiplatform.ai.ChatRequest;
-import com.ash.drishtiplatform.ai.ChatResponse;
-import com.ash.drishtiplatform.ai.ToolSpec;
-import com.ash.drishtiplatform.ai.llm.Canonical.ChatMessage;
-import com.ash.drishtiplatform.ai.llm.Canonical.Choice;
-import com.ash.drishtiplatform.ai.llm.Canonical.CompletionUsage;
-import com.ash.drishtiplatform.ai.llm.Canonical.ResponseDrishti;
-import com.ash.drishtiplatform.ai.llm.Canonical.ToolCall;
+import com.ash.drishtiplatform.ai.api.llm.Canonical;
+import com.ash.drishtiplatform.ai.api.llm.ChatCompletion;
+import com.ash.drishtiplatform.ai.api.llm.ChatCompletionRequest;
+import com.ash.drishtiplatform.ai.api.llm.ModelCapabilities;
+import com.ash.drishtiplatform.ai.api.llm.ModelInfo;
+
+import com.ash.drishtiplatform.ai.api.Capability;
+import com.ash.drishtiplatform.ai.api.ChatRequest;
+import com.ash.drishtiplatform.ai.api.ChatResponse;
+import com.ash.drishtiplatform.ai.api.ToolSpec;
+import com.ash.drishtiplatform.ai.api.llm.Canonical.ChatMessage;
+import com.ash.drishtiplatform.ai.api.llm.Canonical.Choice;
+import com.ash.drishtiplatform.ai.api.llm.Canonical.CompletionUsage;
+import com.ash.drishtiplatform.ai.api.llm.Canonical.ResponseDrishti;
+import com.ash.drishtiplatform.ai.api.llm.Canonical.ToolCall;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -37,16 +43,16 @@ public final class Convert {
 
     /** The legacy request for a canonical one. {@code model} is the reference the registry resolves, or null for the default. */
     public static ChatRequest toLegacy(ChatCompletionRequest r, String model, java.time.Duration timeout) {
-        List<com.ash.drishtiplatform.ai.ChatMessage> msgs = new ArrayList<>();
+        List<com.ash.drishtiplatform.ai.api.ChatMessage> msgs = new ArrayList<>();
         for (ChatMessage m : r.messages()) {
             String role = m.role() == null ? "user" : m.role();
-            com.ash.drishtiplatform.ai.ChatMessage.Role lr = switch (role) {
-                case "system", "developer" -> com.ash.drishtiplatform.ai.ChatMessage.Role.SYSTEM;
-                case "assistant" -> com.ash.drishtiplatform.ai.ChatMessage.Role.ASSISTANT;
-                case "tool" -> com.ash.drishtiplatform.ai.ChatMessage.Role.TOOL;
-                default -> com.ash.drishtiplatform.ai.ChatMessage.Role.USER;
+            com.ash.drishtiplatform.ai.api.ChatMessage.Role lr = switch (role) {
+                case "system", "developer" -> com.ash.drishtiplatform.ai.api.ChatMessage.Role.SYSTEM;
+                case "assistant" -> com.ash.drishtiplatform.ai.api.ChatMessage.Role.ASSISTANT;
+                case "tool" -> com.ash.drishtiplatform.ai.api.ChatMessage.Role.TOOL;
+                default -> com.ash.drishtiplatform.ai.api.ChatMessage.Role.USER;
             };
-            msgs.add(new com.ash.drishtiplatform.ai.ChatMessage(lr, m.text()));
+            msgs.add(new com.ash.drishtiplatform.ai.api.ChatMessage(lr, m.text()));
         }
         List<ToolSpec> tools = new ArrayList<>();
         if (r.tools() != null) {
@@ -70,7 +76,7 @@ public final class Convert {
         return r.withMessages(out);
     }
 
-    public static ChatCompletion fromLegacy(ChatResponse r, com.ash.drishtiplatform.ai.ModelInfo info, long millis) {
+    public static ChatCompletion fromLegacy(ChatResponse r, com.ash.drishtiplatform.ai.api.ModelInfo info, long millis) {
         List<ToolCall> calls = r.toolCalls().stream().map(c -> ToolCall.of(c.id(), c.name(), c.argumentsJson())).toList();
         ChatMessage msg = ChatMessage.assistant(r.text(), calls.isEmpty() ? null : calls);
         String finish = r.finishReason() == null || r.finishReason().isBlank() ? (calls.isEmpty() ? "stop" : "tool_calls") : r.finishReason();
@@ -79,7 +85,7 @@ public final class Convert {
                 new ResponseDrishti(info.provider(), info.ref(), r.usage().cost(), false, millis, ""));
     }
 
-    public static ModelInfo info(com.ash.drishtiplatform.ai.ModelInfo m) {
+    public static ModelInfo info(com.ash.drishtiplatform.ai.api.ModelInfo m) {
         Set<Capability> c = m.capabilities();
         ModelCapabilities caps = new ModelCapabilities(c.contains(Capability.CHAT), c.contains(Capability.TOOL_CALLS), c.contains(Capability.JSON_MODE), false,
                 c.contains(Capability.STREAMING), c.contains(Capability.EMBEDDINGS), 0, m.maxTokens() == null ? 4096 : m.maxTokens(), m.costPer1kInput() * 1000,

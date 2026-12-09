@@ -23,6 +23,7 @@
   <name>Drishti AI (reactor)</name>
 
   <modules>
+    <module>drishti-ai-api</module>
     <module>drishti-ai</module>
   </modules>
 
@@ -43,6 +44,7 @@
       <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-dependencies</artifactId><version>${spring-boot.version}</version><type>pom</type><scope>import</scope></dependency>
       <dependency><groupId>org.springframework.ai</groupId><artifactId>spring-ai-bom</artifactId><version>${spring-ai.version}</version><type>pom</type><scope>import</scope></dependency>
       <dependency><groupId>com.ash.drishtiplatform.tools</groupId><artifactId>tools-bom</artifactId><version>${drishti.tools.version}</version><type>pom</type><scope>import</scope></dependency>
+      <dependency><groupId>com.ash.drishtiplatform.ai</groupId><artifactId>drishti-ai-api</artifactId><version>${project.version}</version></dependency>
       <dependency><groupId>com.ash.drishtiplatform.api</groupId><artifactId>drishti-plugin-api</artifactId><version>${drishti.api.version}</version></dependency>
     </dependencies>
   </dependencyManagement>

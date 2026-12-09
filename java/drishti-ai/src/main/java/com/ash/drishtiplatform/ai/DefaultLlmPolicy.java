@@ -15,6 +15,16 @@
  */
 package com.ash.drishtiplatform.ai;
 
+import com.ash.drishtiplatform.ai.api.CallContext;
+import com.ash.drishtiplatform.ai.api.ChatRequest;
+import com.ash.drishtiplatform.ai.api.ChatResponse;
+import com.ash.drishtiplatform.ai.api.LlmException;
+import com.ash.drishtiplatform.ai.api.ModelInfo;
+import com.ash.drishtiplatform.ai.api.Usage;
+
+import com.ash.drishtiplatform.ai.api.LlmPolicy;
+import com.ash.drishtiplatform.ai.api.PolicySettings;
+
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -31,9 +41,6 @@ import java.util.function.Consumer;
  */
 public final class DefaultLlmPolicy implements LlmPolicy {
 
-    /** What the audit sink receives: who, what, how big, how long, what it cost. Never the prompt or the answer. */
-    public record AuditRecord(String user, String feature, String provider, String model, int promptChars, int answerChars,
-            int promptTokens, int completionTokens, double cost, String outcome, long millis) {}
 
     private static final long MINUTE_MS = 60_000L;
 

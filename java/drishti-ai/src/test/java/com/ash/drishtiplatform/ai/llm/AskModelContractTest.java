@@ -15,22 +15,26 @@
  */
 package com.ash.drishtiplatform.ai.llm;
 
+import com.ash.drishtiplatform.ai.api.llm.ChatCompletion;
+import com.ash.drishtiplatform.ai.api.llm.ChatCompletionRequest;
+import com.ash.drishtiplatform.ai.api.llm.LLMModel;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.ash.drishtiplatform.ai.CallContext;
+import com.ash.drishtiplatform.ai.api.CallContext;
 import com.ash.drishtiplatform.ai.DefaultLlmPolicy;
 import com.ash.drishtiplatform.ai.FakeLlmServer;
-import com.ash.drishtiplatform.ai.LlmException;
-import com.ash.drishtiplatform.ai.LlmGateway;
-import com.ash.drishtiplatform.ai.LlmRegistry;
-import com.ash.drishtiplatform.ai.PolicySettings;
+import com.ash.drishtiplatform.ai.api.LlmException;
+import com.ash.drishtiplatform.ai.DefaultLlmGateway;
+import com.ash.drishtiplatform.ai.DefaultLlmRegistry;
+import com.ash.drishtiplatform.ai.api.PolicySettings;
 import com.ash.drishtiplatform.ai.PromptMasker;
 import com.ash.drishtiplatform.ai.ProviderConfigLoader;
 import com.ash.drishtiplatform.ai.ProviderFactories;
-import com.ash.drishtiplatform.ai.llm.Canonical.ChatMessage;
-import com.ash.drishtiplatform.ai.llm.Canonical.FunctionDefinition;
-import com.ash.drishtiplatform.ai.llm.Canonical.ToolDefinition;
+import com.ash.drishtiplatform.ai.api.llm.Canonical.ChatMessage;
+import com.ash.drishtiplatform.ai.api.llm.Canonical.FunctionDefinition;
+import com.ash.drishtiplatform.ai.api.llm.Canonical.ToolDefinition;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.file.Files;
@@ -47,7 +51,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * The model provider for Ask (GenUI lane GL, design G5): the OpenAI-compatible family end to end as the Ask loop will use it, from a provider file in the AI folder, through the
- * registry, the gateway with the policy (feature limits, the daily cost cap, the prompt mask, audit) and {@link LLMFactory}, to a fake OpenAI-compatible server on loopback.
+ * registry, the gateway with the policy (feature limits, the daily cost cap, the prompt mask, audit) and {@link DefaultLLMFactory}, to a fake OpenAI-compatible server on loopback.
  * Streaming is off. No real network, no real key.
  */
 @Tag("kernel")
@@ -60,7 +64,7 @@ class AskModelContractTest {
 
     private final List<DefaultLlmPolicy.AuditRecord> audit = new ArrayList<>();
 
-    private LLMFactory factory(FakeLlmServer fake, PolicySettings policy, String extraYaml) throws Exception {
+    private DefaultLLMFactory factory(FakeLlmServer fake, PolicySettings policy, String extraYaml) throws Exception {
         Files.writeString(dir.resolve("bank.yaml"), """
                 type: openai_compatible
                 base-url: %s
@@ -77,11 +81,11 @@ class AskModelContractTest {
                     cost-per-1k-output: 2.0
                 """.formatted(fake.url()) + extraYaml);
         Map<String, String> env = Map.of("GL_KEY", "k-123");
-        LlmRegistry reg = new LlmRegistry(ProviderFactories.discover(List.of()), () -> ProviderConfigLoader.load(dir, env::get), "bank/ask");
+        DefaultLlmRegistry reg = new DefaultLlmRegistry(ProviderFactories.discover(List.of()), () -> ProviderConfigLoader.load(dir, env::get), "bank/ask");
         reg.reload();
         assertThat(reg.fileErrors()).isEmpty();
         DefaultLlmPolicy p = new DefaultLlmPolicy(policy, new PromptMasker(List.of("ssn"), List.of()), audit::add, Clock.systemUTC());
-        return new LLMFactory(new LlmGateway(reg, p), Duration.ofSeconds(5));
+        return new DefaultLLMFactory(new DefaultLlmGateway(reg, p), Duration.ofSeconds(5));
     }
 
     private static PolicySettings policy(double costCap, int perMinute) {
@@ -96,7 +100,7 @@ class AskModelContractTest {
     @Test
     void anAnswerGoesOutAsAnOpenAiRequestWithTheKeyAndComesBackWithUsageAndCost() throws Exception {
         try (FakeLlmServer fake = FakeLlmServer.start("openai")) {
-            LLMFactory f = factory(fake, policy(0, 0), "");
+            DefaultLLMFactory f = factory(fake, policy(0, 0), "");
             ChatCompletion c = f.model("", "chat", ANN).chatCompletionsCreate(ask("hello", null));
             assertThat(c.text()).isEqualTo("echo: hello");
             assertThat(c.finishReason()).isEqualTo("stop");
@@ -122,7 +126,7 @@ class AskModelContractTest {
     @Test
     void aToolCallComesBackWithItsNameAndArguments() throws Exception {
         try (FakeLlmServer fake = FakeLlmServer.start("openai")) {
-            LLMFactory f = factory(fake, policy(0, 0), "");
+            DefaultLLMFactory f = factory(fake, policy(0, 0), "");
             var tools = List.of(new ToolDefinition("function", new FunctionDefinition("get_weather", "weather", "{\"type\":\"object\"}", null)));
             ChatCompletion c = f.model("bank/ask", "chat", ANN).chatCompletionsCreate(ask("the weather", tools));
             assertThat(c.finishReason()).isEqualTo("tool_calls");
@@ -137,7 +141,7 @@ class AskModelContractTest {
     @Test
     void serverFailuresNameTheCauseAndNeverCarryTheKeyOrTheBody() throws Exception {
         try (FakeLlmServer fake = FakeLlmServer.start("openai")) {
-            LLMFactory f = factory(fake, policy(0, 0), "");
+            DefaultLLMFactory f = factory(fake, policy(0, 0), "");
             LLMModel m = f.model("", "chat", ANN);
             assertThatThrownBy(() -> m.chatCompletionsCreate(ask("limit", null))).isInstanceOfSatisfying(LlmException.class,
                     e -> assertThat(e.kind()).isEqualTo(LlmException.Kind.RATE_LIMITED));
@@ -151,7 +155,7 @@ class AskModelContractTest {
     @Test
     void aWrongKeyIsRefusedByTheServerAndSaidSo() throws Exception {
         try (FakeLlmServer fake = FakeLlmServer.start("openai")) {
-            LLMFactory f = factory(fake, policy(0, 0), "");
+            DefaultLLMFactory f = factory(fake, policy(0, 0), "");
             Files.writeString(dir.resolve("bank.yaml"), Files.readString(dir.resolve("bank.yaml")).replace("api-key: ${GL_KEY}", "api-key: ${GL_OTHER:wrong-key}"));
             f.gateway().registry().reload();
             assertThatThrownBy(() -> f.model("", "chat", ANN).chatCompletionsCreate(ask("hello", null))).isInstanceOfSatisfying(LlmException.class, e -> {
@@ -163,8 +167,8 @@ class AskModelContractTest {
     @Test
     void aSlowEndpointTimesOutWithinTheCallersLimit() throws Exception {
         try (FakeLlmServer fake = FakeLlmServer.start("openai")) {
-            LLMFactory f = factory(fake, policy(0, 0), "");
-            LLMFactory quick = new LLMFactory(f.gateway(), Duration.ofMillis(300));
+            DefaultLLMFactory f = factory(fake, policy(0, 0), "");
+            DefaultLLMFactory quick = new DefaultLLMFactory(f.gateway(), Duration.ofMillis(300));
             long t0 = System.nanoTime();
             assertThatThrownBy(() -> quick.model("", "chat", ANN).chatCompletionsCreate(ask("slow", null))).isInstanceOfSatisfying(LlmException.class,
                     e -> assertThat(e.timeout()).isTrue());
@@ -175,7 +179,7 @@ class AskModelContractTest {
     @Test
     void theDailyCostCapRefusesTheNextCallInWordsAndNothingGoesOut() throws Exception {
         try (FakeLlmServer fake = FakeLlmServer.start("openai")) {
-            LLMFactory f = factory(fake, policy(0.01, 0), "");           // one call costs 0.011
+            DefaultLLMFactory f = factory(fake, policy(0.01, 0), "");           // one call costs 0.011
             LLMModel m = f.model("", "chat", ANN);
             m.chatCompletionsCreate(ask("hello", null));
             assertThatThrownBy(() -> m.chatCompletionsCreate(ask("hello again", null))).isInstanceOfSatisfying(LlmException.class, e -> {
@@ -193,7 +197,7 @@ class AskModelContractTest {
     @Test
     void theFeatureLimitAndTheRolesRefuseInWords() throws Exception {
         try (FakeLlmServer fake = FakeLlmServer.start("openai")) {
-            LLMFactory f = factory(fake, policy(0, 1), "");
+            DefaultLLMFactory f = factory(fake, policy(0, 1), "");
             LLMModel m = f.model("", "chat", ANN);
             m.chatCompletionsCreate(ask("hello", null));
             assertThatThrownBy(() -> m.chatCompletionsCreate(ask("hello", null))).isInstanceOfSatisfying(LlmException.class,
@@ -207,7 +211,7 @@ class AskModelContractTest {
     @Test
     void aMaskedFieldNeverLeavesInThePrompt() throws Exception {
         try (FakeLlmServer fake = FakeLlmServer.start("openai")) {
-            LLMFactory f = factory(fake, policy(0, 0), "");
+            DefaultLLMFactory f = factory(fake, policy(0, 0), "");
             f.model("", "chat", ANN).chatCompletionsCreate(ask("show ssn: 123-45-6789 for the client", null));
             assertThat(fake.seen().get(0).body()).doesNotContain("123-45-6789");
         }
@@ -215,9 +219,9 @@ class AskModelContractTest {
 
     @Test
     void noProviderFileMeansNoModelAndTheFactoryOffersNone() throws Exception {
-        LlmRegistry reg = new LlmRegistry(ProviderFactories.discover(List.of()), () -> ProviderConfigLoader.load(dir, k -> null), "");
+        DefaultLlmRegistry reg = new DefaultLlmRegistry(ProviderFactories.discover(List.of()), () -> ProviderConfigLoader.load(dir, k -> null), "");
         reg.reload();
-        LLMFactory f = new LLMFactory(new LlmGateway(reg, com.ash.drishtiplatform.ai.LlmPolicy.none()), Duration.ofSeconds(5));
+        DefaultLLMFactory f = new DefaultLLMFactory(new DefaultLlmGateway(reg, com.ash.drishtiplatform.ai.api.LlmPolicy.none()), Duration.ofSeconds(5));
         assertThat(f.providerNames()).isEmpty();
         assertThat(f.gateway().registry().models()).isEmpty();
     }

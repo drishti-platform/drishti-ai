@@ -15,6 +15,10 @@
  */
 package com.ash.drishtiplatform.ai;
 
+import com.ash.drishtiplatform.ai.api.LlmException;
+
+import com.ash.drishtiplatform.ai.api.ProviderConfig;
+
 import com.ash.drishtiplatform.api.DrishtiTools;
 import com.ash.drishtiplatform.tools.net.ProxySettings;
 import com.ash.drishtiplatform.tools.net.TlsHttp;

@@ -15,6 +15,9 @@
  */
 package com.ash.drishtiplatform.ai;
 
+import com.ash.drishtiplatform.ai.api.ChatMessage;
+import com.ash.drishtiplatform.ai.api.ChatRequest;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;

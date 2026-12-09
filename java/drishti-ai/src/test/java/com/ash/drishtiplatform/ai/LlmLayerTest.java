@@ -15,6 +15,15 @@
  */
 package com.ash.drishtiplatform.ai;
 
+import com.ash.drishtiplatform.ai.api.ModelInfo;
+import com.ash.drishtiplatform.ai.api.PolicySettings;
+
+import com.ash.drishtiplatform.ai.api.CallContext;
+import com.ash.drishtiplatform.ai.api.ChatRequest;
+import com.ash.drishtiplatform.ai.api.ChatResponse;
+import com.ash.drishtiplatform.ai.api.LlmException;
+import com.ash.drishtiplatform.ai.api.LlmPolicy;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -36,8 +45,8 @@ class LlmLayerTest {
 
     @TempDir Path dir;
 
-    private LlmRegistry registry(Map<String, String> env) {
-        LlmRegistry r = new LlmRegistry(ProviderFactories.discover(List.of()), () -> ProviderConfigLoader.load(dir, env::get), "");
+    private DefaultLlmRegistry registry(Map<String, String> env) {
+        DefaultLlmRegistry r = new DefaultLlmRegistry(ProviderFactories.discover(List.of()), () -> ProviderConfigLoader.load(dir, env::get), "");
         r.reload();
         return r;
     }
@@ -69,8 +78,8 @@ class LlmLayerTest {
     @Test
     void mockProviderAnswersByRuleEchoToolsErrorsAndEmbeds() throws Exception {
         write("mock.yaml", MOCK);
-        LlmRegistry reg = registry(Map.of());
-        LlmGateway gw = new LlmGateway(reg, LlmPolicy.none());
+        DefaultLlmRegistry reg = registry(Map.of());
+        DefaultLlmGateway gw = new DefaultLlmGateway(reg, LlmPolicy.none());
         CallContext ctx = new CallContext("ann", Set.of(), "test");
         assertThat(gw.chat(ctx, ChatRequest.of(null, "sys", "Hello you", 50, null)).text()).isEqualTo("Hi there");
         assertThat(gw.chat(ctx, ChatRequest.of("mock/m", "", "plain", 50, null)).text()).isEqualTo("echo: plain");
@@ -79,13 +88,13 @@ class LlmLayerTest {
         assertThat(tool.usage().cost()).isGreaterThan(0);
         assertThatThrownBy(() -> gw.chat(ctx, ChatRequest.of(null, "", "boom", 5, null))).isInstanceOf(LlmException.class).hasMessage("scripted");
         assertThat(reg.embedding("mock/vec").orElseThrow().embed(List.of("abc", "abc")).get(0)).isEqualTo(reg.embedding("vec").orElseThrow().embed(List.of("abc")).get(0));
-        assertThat(reg.health(reg.provider("mock").orElseThrow()).status()).isEqualTo(LlmRegistry.Status.DOWN);   // the last call failed
+        assertThat(reg.health(reg.provider("mock").orElseThrow()).status()).isEqualTo(DefaultLlmRegistry.Status.DOWN);   // the last call failed
     }
 
     @Test
     void timeoutIsHonouredAndReportedAsTimeout() throws Exception {
         write("slow.yaml", "type: mock\nmodels:\n  - name: m\nmock:\n  latency-ms: 2000\n");
-        LlmGateway gw = new LlmGateway(registry(Map.of()), LlmPolicy.none());
+        DefaultLlmGateway gw = new DefaultLlmGateway(registry(Map.of()), LlmPolicy.none());
         assertThatThrownBy(() -> gw.chat(new CallContext("a", Set.of(), "t"), ChatRequest.of(null, "", "x", 5, Duration.ofMillis(100))))
                 .isInstanceOfSatisfying(LlmException.class, e -> assertThat(e.timeout()).isTrue());
     }
@@ -97,18 +106,18 @@ class LlmLayerTest {
         write("notype.yaml", "models: []\n");
         write("unknown.yaml", "type: nonesuch\nmodels:\n  - name: x\n");
         write("off.yaml", "type: mock\nenabled: false\nmodels:\n  - name: y\n");
-        LlmRegistry reg = registry(Map.of());
+        DefaultLlmRegistry reg = registry(Map.of());
         assertThat(reg.fileErrors()).containsKeys("literal.yaml", "notype.yaml");
         assertThat(reg.fileErrors().get("literal.yaml")).contains("placeholder").doesNotContain("sk-123");
-        assertThat(reg.health(reg.provider("unknown").orElseThrow()).status()).isEqualTo(LlmRegistry.Status.ERROR);
-        assertThat(reg.health(reg.provider("off").orElseThrow()).status()).isEqualTo(LlmRegistry.Status.OFF);
+        assertThat(reg.health(reg.provider("unknown").orElseThrow()).status()).isEqualTo(DefaultLlmRegistry.Status.ERROR);
+        assertThat(reg.health(reg.provider("off").orElseThrow()).status()).isEqualTo(DefaultLlmRegistry.Status.OFF);
         assertThat(reg.models()).extracting(ModelInfo::ref).containsExactly("good/m");
     }
 
     @Test
     void reloadPicksUpAddedChangedAndRemovedFiles() throws Exception {
         write("a.yaml", "type: mock\nmodels:\n  - name: one\n");
-        LlmRegistry reg = registry(Map.of());
+        DefaultLlmRegistry reg = registry(Map.of());
         assertThat(reg.models()).extracting(ModelInfo::ref).containsExactly("a/one");
         write("b.yaml", "type: mock\nmodels:\n  - name: two\n");
         Files.delete(dir.resolve("a.yaml"));
@@ -120,7 +129,7 @@ class LlmLayerTest {
     void ambiguousAndMissingModelNames() throws Exception {
         write("a.yaml", "type: mock\nmodels:\n  - name: same\n");
         write("b.yaml", "type: mock\nmodels:\n  - name: same\n");
-        LlmRegistry reg = registry(Map.of());
+        DefaultLlmRegistry reg = registry(Map.of());
         assertThatThrownBy(() -> reg.chat("same")).hasMessageContaining("several providers");
         assertThatThrownBy(() -> reg.chat("nope")).hasMessageContaining("no chat model");
         assertThat(reg.chat("a/same").info().ref()).isEqualTo("a/same");
@@ -134,7 +143,7 @@ class LlmLayerTest {
                 : new String[] {"404", "application/json", "{}"})) {
             write("oai.yaml", "type: openai\nbase-url: " + s.url() + "\napi-key: ${OAI_KEY}\nheader:\n  X-Team: red\nmodels:\n  - name: fast\n    id: gpt-x\n    max-tokens: 77\n"
                     + "    cost-per-1k-input: 2.0\n    cost-per-1k-output: 4.0\n");
-            LlmGateway gw = new LlmGateway(registry(Map.of("OAI_KEY", "sekret")), LlmPolicy.none());
+            DefaultLlmGateway gw = new DefaultLlmGateway(registry(Map.of("OAI_KEY", "sekret")), LlmPolicy.none());
             ChatResponse r = gw.chat(new CallContext("ann", Set.of(), "t"), ChatRequest.of("fast", "be brief", "2+2?", null, Duration.ofSeconds(10)));
             assertThat(r.text()).isEqualTo("4");
             assertThat(r.usage().promptTokens()).isEqualTo(10);
@@ -150,7 +159,7 @@ class LlmLayerTest {
     void openAiCompatibleServerErrorBecomesAFailureWithoutTheBody() throws Exception {
         try (StubServer s = new StubServer(x -> new String[] {"500", "application/json", "{\"error\":\"secret prompt echo\"}"})) {
             write("oai.yaml", "type: openai\nbase-url: " + s.url() + "\nmodels:\n  - name: m\n");
-            LlmGateway gw = new LlmGateway(registry(Map.of()), LlmPolicy.none());
+            DefaultLlmGateway gw = new DefaultLlmGateway(registry(Map.of()), LlmPolicy.none());
             assertThatThrownBy(() -> gw.chat(new CallContext("a", Set.of(), "t"), ChatRequest.of(null, "", "q", 5, null)))
                     .isInstanceOf(LlmException.class).hasMessageContaining("HTTP 500").message().doesNotContain("secret prompt");
             assertThat(s.seen).hasSize(1);   // no retry unless the file asks for one
@@ -162,7 +171,7 @@ class LlmLayerTest {
         String ok = "{\"model\":\"claude-x\",\"stop_reason\":\"end_turn\",\"content\":[{\"type\":\"text\",\"text\":\"hello\"}],\"usage\":{\"input_tokens\":5,\"output_tokens\":1}}";
         try (StubServer s = new StubServer(x -> new String[] {"200", "application/json", ok})) {
             write("claude.yaml", "type: anthropic\nbase-url: " + s.url() + "\napi-key: ${A_KEY}\nmodels:\n  - name: c\n    id: claude-x\n");
-            LlmGateway gw = new LlmGateway(registry(Map.of("A_KEY", "k1")), LlmPolicy.none());
+            DefaultLlmGateway gw = new DefaultLlmGateway(registry(Map.of("A_KEY", "k1")), LlmPolicy.none());
             assertThat(gw.chat(new CallContext("a", Set.of(), "t"), ChatRequest.of(null, "sys", "hi", 9, null)).text()).isEqualTo("hello");
             StubServer.Seen seen = s.seen.get(0);
             assertThat(seen.path()).isEqualTo("/v1/messages");
@@ -177,7 +186,7 @@ class LlmLayerTest {
         write("mock.yaml", "type: mock\nmodels:\n  - name: m\n    cost-per-1k-input: 1000\n");
         List<DefaultLlmPolicy.AuditRecord> audit = new ArrayList<>();
         PolicySettings ps = new PolicySettings(true, List.of("\\b\\d{16}\\b"), true, 2, 0, 0.5, Map.of("admin-only", Set.of("admin")), Map.of());
-        LlmGateway gw = new LlmGateway(registry(Map.of()), new DefaultLlmPolicy(ps, new PromptMasker(List.of("salary"), ps.maskPatterns()), audit::add, Clock.systemUTC()));
+        DefaultLlmGateway gw = new DefaultLlmGateway(registry(Map.of()), new DefaultLlmPolicy(ps, new PromptMasker(List.of("salary"), ps.maskPatterns()), audit::add, Clock.systemUTC()));
         CallContext ann = new CallContext("ann", Set.of("user"), "help");
         ChatResponse r = gw.chat(ann, ChatRequest.of(null, "", "salary: 90000 card 1234567812345678 ok", 5, null));
         assertThat(r.text()).isEqualTo("echo: salary: ••• card ••• ok");                      // the model never saw the values
@@ -199,7 +208,7 @@ class LlmLayerTest {
     void dailyCostLimitStopsFurtherCalls() throws Exception {
         write("mock.yaml", "type: mock\nmodels:\n  - name: m\n    cost-per-1k-input: 1000\n");
         PolicySettings ps = new PolicySettings(true, List.of(), false, 0, 0, 0.5, Map.of(), Map.of());
-        LlmGateway gw = new LlmGateway(registry(Map.of()), new DefaultLlmPolicy(ps, PromptMasker.none(), null, Clock.systemUTC()));
+        DefaultLlmGateway gw = new DefaultLlmGateway(registry(Map.of()), new DefaultLlmPolicy(ps, PromptMasker.none(), null, Clock.systemUTC()));
         CallContext c = new CallContext("bo", Set.of(), "f");
         gw.chat(c, ChatRequest.of(null, "", "a long enough prompt to cost something", 5, null));
         assertThatThrownBy(() -> gw.chat(c, ChatRequest.of(null, "", "x", 5, null))).hasMessageContaining("cost limit");

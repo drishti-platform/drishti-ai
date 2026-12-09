@@ -15,11 +15,19 @@
  */
 package com.ash.drishtiplatform.ai.llm;
 
-import com.ash.drishtiplatform.ai.CallContext;
-import com.ash.drishtiplatform.ai.LlmException;
-import com.ash.drishtiplatform.ai.LlmGateway;
-import com.ash.drishtiplatform.ai.LlmRegistry;
-import com.ash.drishtiplatform.ai.llm.Canonical.DrishtiRequest;
+import com.ash.drishtiplatform.ai.api.llm.ChatCompletion;
+import com.ash.drishtiplatform.ai.api.llm.ChatCompletionRequest;
+import com.ash.drishtiplatform.ai.api.llm.ChatModel;
+import com.ash.drishtiplatform.ai.api.llm.EmbeddingModel;
+import com.ash.drishtiplatform.ai.api.llm.EmbeddingsRequest;
+import com.ash.drishtiplatform.ai.api.llm.EmbeddingsResponse;
+import com.ash.drishtiplatform.ai.api.llm.ModelInfo;
+
+import com.ash.drishtiplatform.ai.api.CallContext;
+import com.ash.drishtiplatform.ai.api.LlmException;
+import com.ash.drishtiplatform.ai.DefaultLlmGateway;
+import com.ash.drishtiplatform.ai.DefaultLlmRegistry;
+import com.ash.drishtiplatform.ai.api.llm.Canonical.DrishtiRequest;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
@@ -31,12 +39,12 @@ import java.util.Optional;
  */
 public final class GovernedModel extends ChatModel {
 
-    private final LlmGateway gateway;
+    private final DefaultLlmGateway gateway;
     private final CallContext defaultContext;
     private final String ref;
     private final Duration timeout;
 
-    GovernedModel(LlmGateway gateway, CallContext context, String ref, ModelInfo info, Duration timeout) {
+    GovernedModel(DefaultLlmGateway gateway, CallContext context, String ref, ModelInfo info, Duration timeout) {
         super(info);
         this.gateway = gateway;
         this.defaultContext = context;
@@ -48,16 +56,16 @@ public final class GovernedModel extends ChatModel {
     protected ChatCompletion create(ChatCompletionRequest request) {
         CallContext ctx = request.drishti() != null && request.drishti().context() != null ? request.drishti().context() : defaultContext;
         long t0 = System.nanoTime();
-        com.ash.drishtiplatform.ai.ChatResponse r = gateway.chat(ctx, Convert.toLegacy(request, ref, timeout));
-        com.ash.drishtiplatform.ai.LlmRegistry.Resolved res = gateway.registry().chat(ref);
+        com.ash.drishtiplatform.ai.api.ChatResponse r = gateway.chat(ctx, Convert.toLegacy(request, ref, timeout));
+        com.ash.drishtiplatform.ai.DefaultLlmRegistry.Resolved res = gateway.registry().chat(ref);
         return Convert.fromLegacy(r, res.info(), (System.nanoTime() - t0) / 1_000_000L);
     }
 
     @Override
     public EmbeddingsResponse embeddingsCreate(EmbeddingsRequest request) {
-        LlmRegistry reg = gateway.registry();
+        DefaultLlmRegistry reg = gateway.registry();
         String target = ref == null || ref.isBlank() ? request.model() : ref;
-        Optional<com.ash.drishtiplatform.ai.EmbeddingModel> m = reg.embedding(target);
+        Optional<com.ash.drishtiplatform.ai.api.EmbeddingModel> m = reg.embedding(target);
         if (m.isEmpty()) {
             throw new LlmException(LlmException.Kind.NOT_FOUND, "no embedding model '" + target + "' is configured");
         }

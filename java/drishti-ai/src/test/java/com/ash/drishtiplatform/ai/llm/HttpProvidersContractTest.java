@@ -15,14 +15,22 @@
  */
 package com.ash.drishtiplatform.ai.llm;
 
+import com.ash.drishtiplatform.ai.api.llm.ChatCompletion;
+import com.ash.drishtiplatform.ai.api.llm.ChatCompletionChunk;
+import com.ash.drishtiplatform.ai.api.llm.ChatCompletionRequest;
+import com.ash.drishtiplatform.ai.api.llm.EmbeddingsRequest;
+import com.ash.drishtiplatform.ai.api.llm.EmbeddingsResponse;
+import com.ash.drishtiplatform.ai.api.llm.LLMModel;
+import com.ash.drishtiplatform.ai.api.llm.ModelInfo;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.ash.drishtiplatform.ai.FakeLlmServer;
-import com.ash.drishtiplatform.ai.LlmException;
-import com.ash.drishtiplatform.ai.llm.Canonical.ChatMessage;
-import com.ash.drishtiplatform.ai.llm.Canonical.FunctionDefinition;
-import com.ash.drishtiplatform.ai.llm.Canonical.ToolDefinition;
+import com.ash.drishtiplatform.ai.api.LlmException;
+import com.ash.drishtiplatform.ai.api.llm.Canonical.ChatMessage;
+import com.ash.drishtiplatform.ai.api.llm.Canonical.FunctionDefinition;
+import com.ash.drishtiplatform.ai.api.llm.Canonical.ToolDefinition;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.InputStream;

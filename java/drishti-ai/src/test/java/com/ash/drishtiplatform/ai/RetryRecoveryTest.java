@@ -15,9 +15,22 @@
  */
 package com.ash.drishtiplatform.ai;
 
+import com.ash.drishtiplatform.ai.api.McpClient;
+import com.ash.drishtiplatform.ai.api.McpClientFactory;
+import com.ash.drishtiplatform.ai.api.McpServerConfig;
+import com.ash.drishtiplatform.ai.api.McpTypes;
+
+import com.ash.drishtiplatform.ai.api.Capability;
+import com.ash.drishtiplatform.ai.api.LlmException;
+import com.ash.drishtiplatform.ai.api.LlmModel;
+import com.ash.drishtiplatform.ai.api.LlmProvider;
+import com.ash.drishtiplatform.ai.api.ModelInfo;
+import com.ash.drishtiplatform.ai.api.ProviderConfig;
+import com.ash.drishtiplatform.ai.api.ProviderFactory;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.ash.drishtiplatform.ai.retry.RetryPolicy;
+import com.ash.drishtiplatform.tools.concurrent.RetryPolicy;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -105,7 +118,7 @@ class RetryRecoveryTest {
     void aProviderThatCouldNotBeBuiltIsTriedOnTheScheduleAndLoadsWhenTheStubIsUp() throws Exception {
         Files.writeString(dir.resolve("p.yaml"), "type: flaky\n");
         Flaky f = new Flaky();
-        LlmRegistry r = new LlmRegistry(List.of(f), () -> ProviderConfigLoader.load(dir, k -> null), "", FAST, clock);
+        DefaultLlmRegistry r = new DefaultLlmRegistry(List.of(f), () -> ProviderConfigLoader.load(dir, k -> null), "", FAST, clock);
         r.reload();
         assertThat(r.provider("p").orElseThrow().error()).contains("connection refused");
         assertThat(r.retry().status("p").orElseThrow().attempt()).isEqualTo(1);
@@ -128,7 +141,7 @@ class RetryRecoveryTest {
     void retryNowBuildsAtOnceAndAnEditedFileStartsAgain() throws Exception {
         Files.writeString(dir.resolve("p.yaml"), "type: flaky\n");
         Flaky f = new Flaky();
-        LlmRegistry r = new LlmRegistry(List.of(f), () -> ProviderConfigLoader.load(dir, k -> null), "", new RetryPolicy(true, Duration.ofMinutes(5), 2, Duration.ofMinutes(5), 0, 3));
+        DefaultLlmRegistry r = new DefaultLlmRegistry(List.of(f), () -> ProviderConfigLoader.load(dir, k -> null), "", new RetryPolicy(true, Duration.ofMinutes(5), 2, Duration.ofMinutes(5), 0, 3));
         r.reload();
         f.up.set(true);
         r.reload();
@@ -188,18 +201,18 @@ class RetryRecoveryTest {
     void anMcpServerWhoseCallFailedReconnectsOnTheScheduleAndIsUpAgain() throws Exception {
         Files.writeString(dir.resolve("s.yaml"), "transport: stub\nmock:\n  tools:\n    - name: ping\n      reply: pong\n");
         StubMcp stub = new StubMcp();
-        McpRegistry r = new McpRegistry(List.of(stub, new MockMcpClient.Factory()), () -> McpServerConfigLoader.load(dir, k -> null), FAST, clock);
+        DefaultMcpRegistry r = new DefaultMcpRegistry(List.of(stub, new MockMcpClient.Factory()), () -> McpServerConfigLoader.load(dir, k -> null), FAST, clock);
         r.reload();
-        McpRegistry.Entry e = r.server("s").orElseThrow();
+        DefaultMcpRegistry.Entry e = r.server("s").orElseThrow();
         r.record(e, false, "stub server is down");                                // the gateway saw a failed call
-        assertThat(r.health(r.server("s").orElseThrow()).status()).isEqualTo(LlmRegistry.Status.DOWN);
+        assertThat(r.health(r.server("s").orElseThrow()).status()).isEqualTo(DefaultLlmRegistry.Status.DOWN);
         r.reload();                                                               // lists it as failing
         assertThat(r.retry().status("s").orElseThrow().lastError()).contains("connection lost");
         clock.advance(100);
         r.reload();
         clock.advance(300);
         r.reload();
-        assertThat(r.health(r.server("s").orElseThrow()).status()).isEqualTo(LlmRegistry.Status.UP);
+        assertThat(r.health(r.server("s").orElseThrow()).status()).isEqualTo(DefaultLlmRegistry.Status.UP);
         assertThat(r.retry().statuses()).isEmpty();
     }
 
@@ -207,7 +220,7 @@ class RetryRecoveryTest {
     void anMcpServerWithABadTransportIsRefusedAndLoadsWhenTheTransportExists() throws Exception {
         Files.writeString(dir.resolve("s.yaml"), "transport: late\n");
         java.util.List<McpClientFactory> factories = new java.util.ArrayList<>(List.of(new MockMcpClient.Factory()));
-        McpRegistry r = new McpRegistry(factories, () -> McpServerConfigLoader.load(dir, k -> null), FAST);
+        DefaultMcpRegistry r = new DefaultMcpRegistry(factories, () -> McpServerConfigLoader.load(dir, k -> null), FAST);
         r.reload();
         assertThat(r.server("s").orElseThrow().error()).contains("no MCP transport");
         assertThat(r.retry().status("s").orElseThrow().permanent()).isFalse();   // one look is not yet "permanent"

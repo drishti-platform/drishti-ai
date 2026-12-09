@@ -15,12 +15,16 @@
  */
 package com.ash.drishtiplatform.ai.llm;
 
+import com.ash.drishtiplatform.ai.api.llm.HealthStatus;
+
+import com.ash.drishtiplatform.ai.api.llm.ChatCompletionRequest;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.ash.drishtiplatform.ai.FakeLlmServer;
-import com.ash.drishtiplatform.ai.LlmException;
-import com.ash.drishtiplatform.ai.llm.Canonical.ChatMessage;
+import com.ash.drishtiplatform.ai.api.LlmException;
+import com.ash.drishtiplatform.ai.api.llm.Canonical.ChatMessage;
 import com.ash.drishtiplatform.tools.testkit.TestPki;
 import java.io.IOException;
 import java.net.InetAddress;

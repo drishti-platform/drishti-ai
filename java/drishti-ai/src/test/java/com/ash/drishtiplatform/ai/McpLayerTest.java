@@ -15,6 +15,11 @@
  */
 package com.ash.drishtiplatform.ai;
 
+import com.ash.drishtiplatform.ai.api.CallContext;
+import com.ash.drishtiplatform.ai.api.LlmException;
+import com.ash.drishtiplatform.ai.api.McpClient;
+import com.ash.drishtiplatform.ai.api.McpTypes;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -34,8 +39,8 @@ class McpLayerTest {
 
     @TempDir Path dir;
 
-    private McpRegistry registry(Map<String, String> env) {
-        McpRegistry r = new McpRegistry(McpRegistry.discover(List.of()), () -> McpServerConfigLoader.load(dir, env::get));
+    private DefaultMcpRegistry registry(Map<String, String> env) {
+        DefaultMcpRegistry r = new DefaultMcpRegistry(DefaultMcpRegistry.discover(List.of()), () -> McpServerConfigLoader.load(dir, env::get));
         r.reload();
         return r;
     }
@@ -55,24 +60,24 @@ class McpLayerTest {
                     - uri: mock://readme
                       text: "salary: 5"
                 """);
-        List<McpGateway.AuditRecord> audit = new ArrayList<>();
-        McpGateway.Settings st = new McpGateway.Settings(Map.of("demo", Set.of("user")), Map.of("demo/secret", Set.of("admin")), Map.of(), Set.of("password"), true);
-        McpGateway gw = new McpGateway(registry(Map.of()), st, new PromptMasker(List.of("salary"), List.of("hunter2")), audit::add);
+        List<DefaultMcpGateway.AuditRecord> audit = new ArrayList<>();
+        DefaultMcpGateway.Settings st = new DefaultMcpGateway.Settings(Map.of("demo", Set.of("user")), Map.of("demo/secret", Set.of("admin")), Map.of(), Set.of("password"), true);
+        DefaultMcpGateway gw = new DefaultMcpGateway(registry(Map.of()), st, new PromptMasker(List.of("salary"), List.of("hunter2")), audit::add);
         CallContext ann = new CallContext("ann", Set.of("user"), "chat");
         assertThat(gw.tools(ann, "demo")).extracting(McpTypes.Tool::name).containsExactly("add");          // secret is for admins only
         assertThat(gw.callTool(ann, "demo", "add", Map.of("a", 1, "b", 2, "password", "p")).text()).isEqualTo("sum 1+2");
         assertThat(gw.readResource(ann, "demo", "mock://readme")).isEqualTo("salary: •••");
         assertThatThrownBy(() -> gw.callTool(ann, "demo", "secret", Map.of())).isInstanceOfSatisfying(LlmException.class, e -> assertThat(e.kind()).isEqualTo(LlmException.Kind.POLICY));
         assertThatThrownBy(() -> gw.callTool(new CallContext("x", Set.of("guest"), "chat"), "demo", "add", Map.of())).hasMessageContaining("not open to your roles");
-        assertThat(audit).extracting(McpGateway.AuditRecord::tool).containsExactly("add", "resource:mock://readme");
-        assertThat(gw.registry().health(gw.registry().server("demo").orElseThrow()).status()).isEqualTo(LlmRegistry.Status.UP);
+        assertThat(audit).extracting(DefaultMcpGateway.AuditRecord::tool).containsExactly("add", "resource:mock://readme");
+        assertThat(gw.registry().health(gw.registry().server("demo").orElseThrow()).status()).isEqualTo(DefaultLlmRegistry.Status.UP);
     }
 
     @Test
     void allowedToolsFilterAndCredentialHeadersMustBePlaceholders() throws Exception {
         Files.writeString(dir.resolve("a.yaml"), "transport: mock\nallowed-tools: [one]\nmock:\n  tools:\n    - name: one\n    - name: two\n");
         Files.writeString(dir.resolve("b.yaml"), "transport: mock\nheaders:\n  Authorization: Bearer abc\n");
-        McpRegistry reg = registry(Map.of());
+        DefaultMcpRegistry reg = registry(Map.of());
         assertThat(reg.server("a").orElseThrow().client().tools()).extracting(McpTypes.Tool::name).containsExactly("one");
         assertThat(reg.fileErrors().get("b.yaml")).contains("placeholder").doesNotContain("abc");
     }
@@ -95,7 +100,7 @@ class McpLayerTest {
             return new String[] {"200", "application/json", "{\"jsonrpc\":\"2.0\",\"id\":3,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"pong\"}],\"isError\":false}}"};
         })) {
             Files.writeString(dir.resolve("remote.yaml"), "transport: streamable-http\nurl: " + s.url() + "/mcp\nallowed-tools: [echo]\nheaders:\n  Authorization: Bearer ${TOK}\n");
-            McpRegistry reg = registry(Map.of("TOK", "t0k"));
+            DefaultMcpRegistry reg = registry(Map.of("TOK", "t0k"));
             McpClient c = reg.server("remote").orElseThrow().client();
             assertThat(c.tools()).extracting(McpTypes.Tool::name).containsExactly("echo");                 // allowed-tools hides the rest
             assertThat(c.callTool("echo", Map.of("m", "ping")).text()).isEqualTo("pong");

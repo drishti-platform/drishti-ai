@@ -15,6 +15,14 @@
  */
 package com.ash.drishtiplatform.ai;
 
+import com.ash.drishtiplatform.ai.api.LlmException;
+import com.ash.drishtiplatform.ai.api.McpClient;
+import com.ash.drishtiplatform.ai.api.McpTypes;
+
+import com.ash.drishtiplatform.ai.api.CallContext;
+import com.ash.drishtiplatform.ai.api.ChatRequest;
+import com.ash.drishtiplatform.ai.api.LlmPolicy;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -51,19 +59,19 @@ class AiProxyTest {
         SiteProxy.reset();
     }
 
-    private LlmGateway gateway(Map<String, String> env) {
-        LlmRegistry r = new LlmRegistry(ProviderFactories.discover(List.of()), () -> ProviderConfigLoader.load(dir, env::get), "");
+    private DefaultLlmGateway gateway(Map<String, String> env) {
+        DefaultLlmRegistry r = new DefaultLlmRegistry(ProviderFactories.discover(List.of()), () -> ProviderConfigLoader.load(dir, env::get), "");
         r.reload();
-        return new LlmGateway(r, LlmPolicy.none());
+        return new DefaultLlmGateway(r, LlmPolicy.none());
     }
 
-    private McpRegistry mcp(Map<String, String> env) {
-        McpRegistry r = new McpRegistry(McpRegistry.discover(List.of()), () -> McpServerConfigLoader.load(dir, env::get));
+    private DefaultMcpRegistry mcp(Map<String, String> env) {
+        DefaultMcpRegistry r = new DefaultMcpRegistry(DefaultMcpRegistry.discover(List.of()), () -> McpServerConfigLoader.load(dir, env::get));
         r.reload();
         return r;
     }
 
-    private static String ask(LlmGateway gw) {
+    private static String ask(DefaultLlmGateway gw) {
         return gw.chat(new CallContext("a", Set.of(), "t"), ChatRequest.of(null, "", "2+2?", 5, Duration.ofSeconds(10))).text();
     }
 

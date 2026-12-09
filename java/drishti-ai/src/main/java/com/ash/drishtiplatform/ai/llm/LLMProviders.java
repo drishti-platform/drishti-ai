@@ -15,11 +15,13 @@
  */
 package com.ash.drishtiplatform.ai.llm;
 
-import com.ash.drishtiplatform.ai.LlmException;
-import com.ash.drishtiplatform.ai.ProviderConfig;
+import com.ash.drishtiplatform.ai.api.llm.LLMProvider;
+
+import com.ash.drishtiplatform.ai.api.LlmException;
+import com.ash.drishtiplatform.ai.api.ProviderConfig;
 import com.ash.drishtiplatform.ai.ProviderConfigLoader;
 import com.ash.drishtiplatform.ai.ProviderFactories;
-import com.ash.drishtiplatform.ai.ProviderFactory;
+import com.ash.drishtiplatform.ai.api.ProviderFactory;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;

@@ -15,6 +15,8 @@
  */
 package com.ash.drishtiplatform.ai.llm;
 
+import com.ash.drishtiplatform.ai.api.llm.LLMProvider;
+
 import java.util.Map;
 
 /** Builds a provider of one type from its settings block: Python's {@code LLMProvider.from_settings(name, config)}. Register with {@link LLMProviders#register}. */

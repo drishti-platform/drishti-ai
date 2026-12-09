@@ -15,23 +15,33 @@
  */
 package com.ash.drishtiplatform.ai.llm;
 
-import com.ash.drishtiplatform.ai.LlmException;
-import com.ash.drishtiplatform.ai.ProviderConfig;
+import com.ash.drishtiplatform.ai.api.llm.ChatCompletion;
+import com.ash.drishtiplatform.ai.api.llm.ChatCompletionRequest;
+import com.ash.drishtiplatform.ai.api.llm.ChatModel;
+import com.ash.drishtiplatform.ai.api.llm.EmbeddingModel;
+import com.ash.drishtiplatform.ai.api.llm.HealthStatus;
+import com.ash.drishtiplatform.ai.api.llm.LLMModel;
+import com.ash.drishtiplatform.ai.api.llm.LLMProvider;
+import com.ash.drishtiplatform.ai.api.llm.ModelCapabilities;
+import com.ash.drishtiplatform.ai.api.llm.ModelInfo;
+
+import com.ash.drishtiplatform.ai.api.LlmException;
+import com.ash.drishtiplatform.ai.api.ProviderConfig;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * Implements {@link LLMProvider} over a wire-level provider ({@code com.ash.drishtiplatform.ai.LlmProvider}: the OpenAI-compatible (Spring AI), Anthropic and mock classes,
+ * Implements {@link LLMProvider} over a wire-level provider ({@code com.ash.drishtiplatform.ai.api.LlmProvider}: the OpenAI-compatible (Spring AI), Anthropic and mock classes,
  * whose HTTP code is unchanged). The wire call is translated to and from the canonical types by {@link Convert}. Mirrors {@code ProviderBase} in {@code core/ai/llm/provider.py}.
  */
 public class ProviderBase implements LLMProvider {
 
     private final ProviderConfig config;
-    private final com.ash.drishtiplatform.ai.LlmProvider wire;
+    private final com.ash.drishtiplatform.ai.api.LlmProvider wire;
 
-    public ProviderBase(ProviderConfig config, com.ash.drishtiplatform.ai.LlmProvider wire) {
+    public ProviderBase(ProviderConfig config, com.ash.drishtiplatform.ai.api.LlmProvider wire) {
         this.config = config;
         this.wire = wire;
     }
@@ -71,7 +81,7 @@ public class ProviderBase implements LLMProvider {
     @Override
     public LLMModel chatModel(String modelId, Map<String, Object> options) {
         String id = modelId == null || modelId.isBlank() ? defaultChat() : modelId;
-        com.ash.drishtiplatform.ai.LlmModel m = wire.chatModel(id).orElseThrow(() -> new LlmException(LlmException.Kind.NOT_FOUND, "provider " + name() + " has no chat model '" + id + "'"));
+        com.ash.drishtiplatform.ai.api.LlmModel m = wire.chatModel(id).orElseThrow(() -> new LlmException(LlmException.Kind.NOT_FOUND, "provider " + name() + " has no chat model '" + id + "'"));
         ModelInfo info = Convert.info(m.info());
         return new ChatModel(info) {
             @Override
@@ -85,9 +95,9 @@ public class ProviderBase implements LLMProvider {
     @Override
     public LLMModel embeddingModel(String modelId) {
         String id = modelId == null || modelId.isBlank()
-                ? wire.models().stream().filter(com.ash.drishtiplatform.ai.ModelInfo::embedding).map(com.ash.drishtiplatform.ai.ModelInfo::name).findFirst().orElse("")
+                ? wire.models().stream().filter(com.ash.drishtiplatform.ai.api.ModelInfo::embedding).map(com.ash.drishtiplatform.ai.api.ModelInfo::name).findFirst().orElse("")
                 : modelId;
-        com.ash.drishtiplatform.ai.EmbeddingModel m = wire.embeddingModel(id)
+        com.ash.drishtiplatform.ai.api.EmbeddingModel m = wire.embeddingModel(id)
                 .orElseThrow(() -> new LlmException(LlmException.Kind.NOT_FOUND, "provider " + name() + " has no embedding model '" + id + "'"));
         return new EmbeddingModel(Convert.info(m.info())) {
             @Override
@@ -101,7 +111,7 @@ public class ProviderBase implements LLMProvider {
         if (!config.defaultModel().isBlank()) {
             return config.defaultModel();
         }
-        return wire.models().stream().filter(m -> !m.embedding()).map(com.ash.drishtiplatform.ai.ModelInfo::name).findFirst().orElse("");
+        return wire.models().stream().filter(m -> !m.embedding()).map(com.ash.drishtiplatform.ai.api.ModelInfo::name).findFirst().orElse("");
     }
 
     @Override
@@ -109,7 +119,7 @@ public class ProviderBase implements LLMProvider {
         if (!config.enabled()) {
             return new HealthStatus("down", "enabled: false");
         }
-        com.ash.drishtiplatform.ai.LlmProvider.Readiness r = wire.check();
+        com.ash.drishtiplatform.ai.api.LlmProvider.Readiness r = wire.check();
         String note = wire.tlsNote();
         return new HealthStatus(r.ok() ? "ok" : "down", r.detail() + (r.ok() && !note.isEmpty() ? " (" + note + ")" : ""));
     }
@@ -119,7 +129,7 @@ public class ProviderBase implements LLMProvider {
         if (!config.enabled()) {
             return new HealthStatus("down", "enabled: false");
         }
-        com.ash.drishtiplatform.ai.LlmProvider.Readiness r = wire.probe();
+        com.ash.drishtiplatform.ai.api.LlmProvider.Readiness r = wire.probe();
         return new HealthStatus(r.ok() ? "ok" : "down", r.detail());
     }
 
@@ -129,7 +139,7 @@ public class ProviderBase implements LLMProvider {
         wire.models().forEach(m -> known.add(m.id()));
         models().forEach(m -> known.add(m.id()));
         List<ModelInfo> out = new ArrayList<>();
-        for (com.ash.drishtiplatform.ai.LlmProvider.LiveModel m : wire.liveModels()) {
+        for (com.ash.drishtiplatform.ai.api.LlmProvider.LiveModel m : wire.liveModels()) {
             if (!known.contains(m.id())) {
                 boolean emb = "embedding".equals(m.kind());
                 out.add(new ModelInfo(m.id(), name(), m.kind(), emb ? new ModelCapabilities(false, false, false, false, true, true, 0, 0, 0, 0, 0, true, true,

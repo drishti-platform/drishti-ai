@@ -15,17 +15,27 @@
  */
 package com.ash.drishtiplatform.ai.llm;
 
+import com.ash.drishtiplatform.ai.api.llm.ChatCompletion;
+import com.ash.drishtiplatform.ai.api.llm.ChatCompletionChunk;
+import com.ash.drishtiplatform.ai.api.llm.ChatCompletionRequest;
+import com.ash.drishtiplatform.ai.api.llm.EmbeddingsRequest;
+import com.ash.drishtiplatform.ai.api.llm.EmbeddingsResponse;
+
+import com.ash.drishtiplatform.ai.api.llm.LLMModel;
+import com.ash.drishtiplatform.ai.api.llm.LLMProvider;
+import com.ash.drishtiplatform.ai.api.llm.ModelInfo;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.ash.drishtiplatform.ai.CallContext;
-import com.ash.drishtiplatform.ai.LlmException;
-import com.ash.drishtiplatform.ai.LlmGateway;
-import com.ash.drishtiplatform.ai.LlmPolicy;
-import com.ash.drishtiplatform.ai.LlmRegistry;
+import com.ash.drishtiplatform.ai.api.CallContext;
+import com.ash.drishtiplatform.ai.api.LlmException;
+import com.ash.drishtiplatform.ai.DefaultLlmGateway;
+import com.ash.drishtiplatform.ai.api.LlmPolicy;
+import com.ash.drishtiplatform.ai.DefaultLlmRegistry;
 import com.ash.drishtiplatform.ai.ProviderConfigLoader;
 import com.ash.drishtiplatform.ai.ProviderFactories;
-import com.ash.drishtiplatform.ai.llm.Canonical.ChatMessage;
+import com.ash.drishtiplatform.ai.api.llm.Canonical.ChatMessage;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.InputStream;
@@ -150,25 +160,25 @@ class LLMContractTest {
     void theGovernedFactoryAppliesThePolicyToCanonicalCalls() {
         List<String> seen = new ArrayList<>();
         LlmPolicy policy = new LlmPolicy() {
-            @Override public com.ash.drishtiplatform.ai.ChatRequest before(CallContext ctx, com.ash.drishtiplatform.ai.ModelInfo model, com.ash.drishtiplatform.ai.ChatRequest request) {
+            @Override public com.ash.drishtiplatform.ai.api.ChatRequest before(CallContext ctx, com.ash.drishtiplatform.ai.api.ModelInfo model, com.ash.drishtiplatform.ai.api.ChatRequest request) {
                 seen.add(ctx.feature() + ":" + request.messages().get(0).content());
-                return request.withText(request.system(), List.of(new com.ash.drishtiplatform.ai.ChatMessage(com.ash.drishtiplatform.ai.ChatMessage.Role.USER, "masked")));
+                return request.withText(request.system(), List.of(new com.ash.drishtiplatform.ai.api.ChatMessage(com.ash.drishtiplatform.ai.api.ChatMessage.Role.USER, "masked")));
             }
 
-            @Override public void after(CallContext ctx, com.ash.drishtiplatform.ai.ModelInfo model, com.ash.drishtiplatform.ai.ChatRequest request, com.ash.drishtiplatform.ai.ChatResponse response,
+            @Override public void after(CallContext ctx, com.ash.drishtiplatform.ai.api.ModelInfo model, com.ash.drishtiplatform.ai.api.ChatRequest request, com.ash.drishtiplatform.ai.api.ChatResponse response,
                     LlmException failure, long millis) {}
         };
         JsonNode p = contract.get("provider");
-        LlmRegistry reg = new LlmRegistry(ProviderFactories.discover(List.of()), () -> new ProviderConfigLoader.Loaded(
+        DefaultLlmRegistry reg = new DefaultLlmRegistry(ProviderFactories.discover(List.of()), () -> new ProviderConfigLoader.Loaded(
                 List.of(ProviderConfigLoader.fromNode("contract", JSON.valueToTree(withType(p)), System::getenv)), Map.of()), "contract/chat");
         reg.reload();
-        LLMFactory factory = new LLMFactory(new LlmGateway(reg, policy), null);
+        DefaultLLMFactory factory = new DefaultLLMFactory(new DefaultLlmGateway(reg, policy), null);
         LLMModel governed = factory.model("contract/chat", "chat", new CallContext("ann", java.util.Set.of(), "unit"));
         ChatCompletion c = governed.chatCompletionsCreate(ChatCompletionRequest.of("contract/chat", List.of(ChatMessage.user("secret ping"))));
         assertThat(seen).containsExactly("unit:secret ping");
         assertThat(c.text()).as("the policy's masked prompt is what the model saw").isEqualTo("echo: masked");
         assertThat(factory.providerNames()).containsExactly("contract");
-        assertThat(LLMFactory.providerTypes()).contains("mock", "openai", "anthropic");
+        assertThat(DefaultLLMFactory.providerTypes()).contains("mock", "openai", "anthropic");
     }
 
     private static Map<String, Object> withType(JsonNode p) {

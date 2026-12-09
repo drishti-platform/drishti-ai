@@ -15,6 +15,9 @@
  */
 package com.ash.drishtiplatform.ai;
 
+import com.ash.drishtiplatform.ai.api.McpClient;
+import com.ash.drishtiplatform.ai.api.McpTypes;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
@@ -40,7 +43,7 @@ class SajhaMcpLiveTest {
         String url = System.getenv("DRISHTI_SAJHA_MCP_URL");
         assumeTrue(url != null && !url.isBlank(), "no SAJHA server named");
         Files.writeString(dir.resolve("sajha.yaml"), "transport: streamable-http\nurl: " + url + "\ntimeout: 20s\nheaders:\n  X-API-Key: ${DRISHTI_SAJHA_MCP_KEY}\n");
-        McpRegistry reg = new McpRegistry(McpRegistry.discover(java.util.List.of()), () -> McpServerConfigLoader.load(dir, System::getenv));
+        DefaultMcpRegistry reg = new DefaultMcpRegistry(DefaultMcpRegistry.discover(java.util.List.of()), () -> McpServerConfigLoader.load(dir, System::getenv));
         reg.reload();
         McpClient c = reg.server("sajha").orElseThrow().client();
         var tools = c.tools();

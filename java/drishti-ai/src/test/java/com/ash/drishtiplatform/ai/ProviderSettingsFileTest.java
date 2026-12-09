@@ -15,6 +15,8 @@
  */
 package com.ash.drishtiplatform.ai;
 
+import com.ash.drishtiplatform.ai.api.ProviderConfig;
+
 import com.ash.drishtiplatform.api.DrishtiTools;
 import static org.assertj.core.api.Assertions.assertThat;
 
