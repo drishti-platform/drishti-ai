@@ -1,7 +1,0 @@
-com.ash.drishtiplatform.ai.SpringAiOpenAiProvider$Factory
-com.ash.drishtiplatform.ai.AnthropicProvider$Factory
-com.ash.drishtiplatform.ai.MockProvider$Factory
-com.ash.drishtiplatform.ai.GeminiProvider$Factory
-com.ash.drishtiplatform.ai.CohereProvider$Factory
-com.ash.drishtiplatform.ai.OllamaProvider$Factory
-com.ash.drishtiplatform.ai.BedrockProvider$Factory
