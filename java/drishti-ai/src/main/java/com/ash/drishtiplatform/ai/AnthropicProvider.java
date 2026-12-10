@@ -30,7 +30,7 @@ import com.ash.drishtiplatform.ai.api.Usage;
 import com.ash.drishtiplatform.ai.api.Capability;
 import com.ash.drishtiplatform.ai.api.ProviderConfig;
 
-import com.ash.drishtiplatform.api.DrishtiTools;
+import com.ash.drishtiplatform.api.pluginkit.DrishtiTools;
 import com.ash.drishtiplatform.tools.net.ProxySettings;
 import com.ash.drishtiplatform.tools.net.TlsHttp;
 import com.ash.drishtiplatform.tools.net.TlsMaterial;
@@ -73,7 +73,7 @@ public final class AnthropicProvider extends BaseProvider {
             throw new LlmException(LlmException.Kind.CONFIG, "base-url is not a valid URL");
         }
         this.proxy = ProxySettings.resolve(c.settings(), uri.toString());          // proxy.* or the site default; https is tunnelled with CONNECT
-        HttpClient.Builder b = com.ash.drishtiplatform.api.DrishtiTools.httpBuilder(proxy).connectTimeout(c.timeout()).followRedirects(HttpClient.Redirect.NEVER)
+        HttpClient.Builder b = com.ash.drishtiplatform.api.pluginkit.DrishtiTools.httpBuilder(proxy).connectTimeout(c.timeout()).followRedirects(HttpClient.Redirect.NEVER)
                 .version(HttpClient.Version.HTTP_1_1);
         TlsMaterial tls = DrishtiTools.tlsMaterial(c.settings(), uri.toString(), "base-url");
         this.client = (tls == null ? b : TlsHttp.apply(b, tls)).build();

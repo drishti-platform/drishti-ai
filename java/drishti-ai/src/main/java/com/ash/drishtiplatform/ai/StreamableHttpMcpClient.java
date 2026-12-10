@@ -22,7 +22,7 @@ import com.ash.drishtiplatform.ai.api.LlmException;
 import com.ash.drishtiplatform.ai.api.McpClient;
 import com.ash.drishtiplatform.ai.api.McpServerConfig;
 
-import com.ash.drishtiplatform.api.DrishtiTools;
+import com.ash.drishtiplatform.api.pluginkit.DrishtiTools;
 import com.ash.drishtiplatform.tools.net.ProxySettings;
 import com.ash.drishtiplatform.tools.net.TlsHttp;
 import com.ash.drishtiplatform.tools.net.TlsMaterial;
@@ -71,7 +71,7 @@ public final class StreamableHttpMcpClient implements McpClient {
             throw new LlmException(LlmException.Kind.CONFIG, "url is not a valid URL");
         }
         this.proxy = ProxySettings.resolve(cfg.settings(), cfg.url());             // proxy.* or the site default; https is tunnelled with CONNECT
-        HttpClient.Builder b = com.ash.drishtiplatform.api.DrishtiTools.httpBuilder(proxy).connectTimeout(cfg.timeout()).version(HttpClient.Version.HTTP_1_1)
+        HttpClient.Builder b = com.ash.drishtiplatform.api.pluginkit.DrishtiTools.httpBuilder(proxy).connectTimeout(cfg.timeout()).version(HttpClient.Version.HTTP_1_1)
                 .followRedirects(HttpClient.Redirect.NEVER);
         TlsMaterial tls = DrishtiTools.tlsMaterial(cfg.settings(), cfg.url(), "url");
         this.http = (tls == null ? b : TlsHttp.apply(b, tls)).build();

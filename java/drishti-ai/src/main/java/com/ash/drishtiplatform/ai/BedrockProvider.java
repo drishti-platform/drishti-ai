@@ -31,7 +31,7 @@ import com.ash.drishtiplatform.ai.api.Usage;
 import com.ash.drishtiplatform.ai.api.Capability;
 import com.ash.drishtiplatform.ai.api.ProviderConfig;
 
-import com.ash.drishtiplatform.api.DrishtiTools;
+import com.ash.drishtiplatform.api.pluginkit.DrishtiTools;
 import com.ash.drishtiplatform.tools.net.ProxySettings;
 import com.ash.drishtiplatform.tools.net.TlsMaterial;
 import com.fasterxml.jackson.databind.JsonNode;

@@ -19,7 +19,7 @@ import com.ash.drishtiplatform.ai.api.LlmException;
 
 import com.ash.drishtiplatform.ai.api.ProviderConfig;
 
-import com.ash.drishtiplatform.api.DrishtiTools;
+import com.ash.drishtiplatform.api.pluginkit.DrishtiTools;
 import com.ash.drishtiplatform.tools.net.ProxySettings;
 import com.ash.drishtiplatform.tools.net.TlsHttp;
 import com.ash.drishtiplatform.tools.net.TlsMaterial;
@@ -68,7 +68,7 @@ public final class JsonHttp implements AutoCloseable {
             throw new LlmException(LlmException.Kind.CONFIG, "base-url is not a valid URL");
         }
         this.proxy = ProxySettings.resolve(c.settings(), probe);
-        HttpClient.Builder b = com.ash.drishtiplatform.api.DrishtiTools.httpBuilder(proxy).connectTimeout(c.timeout()).followRedirects(HttpClient.Redirect.NEVER)
+        HttpClient.Builder b = com.ash.drishtiplatform.api.pluginkit.DrishtiTools.httpBuilder(proxy).connectTimeout(c.timeout()).followRedirects(HttpClient.Redirect.NEVER)
                 .version(HttpClient.Version.HTTP_1_1);
         this.tls = DrishtiTools.tlsMaterial(c.settings(), probe, "base-url");
         this.client = (tls == null ? b : TlsHttp.apply(b, tls)).build();

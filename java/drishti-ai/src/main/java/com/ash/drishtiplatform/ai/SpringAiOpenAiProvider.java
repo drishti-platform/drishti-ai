@@ -30,7 +30,7 @@ import com.ash.drishtiplatform.ai.api.Usage;
 import com.ash.drishtiplatform.ai.api.Capability;
 import com.ash.drishtiplatform.ai.api.ProviderConfig;
 
-import com.ash.drishtiplatform.api.DrishtiTools;
+import com.ash.drishtiplatform.api.pluginkit.DrishtiTools;
 import com.ash.drishtiplatform.tools.net.ProxySettings;
 import com.ash.drishtiplatform.tools.net.TlsHttp;
 import com.ash.drishtiplatform.tools.net.TlsMaterial;
@@ -74,7 +74,7 @@ public final class SpringAiOpenAiProvider extends BaseProvider {
         super(c, Set.of(Capability.TOOL_CALLS, Capability.JSON_MODE));
         String base = c.baseUrl().isEmpty() ? "https://api.openai.com" : c.baseUrl().replaceAll("/+$", "");
         ProxySettings proxy = ProxySettings.resolve(c.settings(), base);               // proxy.* or the site default; https is tunnelled with CONNECT
-        HttpClient.Builder hb = com.ash.drishtiplatform.api.DrishtiTools.httpBuilder(proxy).connectTimeout(c.timeout()).version(HttpClient.Version.HTTP_1_1)
+        HttpClient.Builder hb = com.ash.drishtiplatform.api.pluginkit.DrishtiTools.httpBuilder(proxy).connectTimeout(c.timeout()).version(HttpClient.Version.HTTP_1_1)
                 .followRedirects(HttpClient.Redirect.NEVER);
         TlsMaterial tls = DrishtiTools.tlsMaterial(c.settings(), base, "base-url");
         JdkClientHttpRequestFactory rf = new JdkClientHttpRequestFactory((tls == null ? hb : TlsHttp.apply(hb, tls)).build());
