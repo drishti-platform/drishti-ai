@@ -13,9 +13,10 @@ Its users are the Drishti framework (kernel and modules), Drishti Rupaka (genera
 
 ## Status
 
-Wave W1 of Drishti i10, in progress. The Java code is here: `java/drishti-ai` (group `com.ash.drishtiplatform.ai`, package
-`com.ash.drishtiplatform.ai`, version 0.1.0-SNAPSHOT; build with `java/mvnw`), imported with its history from the framework's
-`kernel/drishti-ai`, plus `config/ai` and `config/mcp`. The framework still carries its own copy until its server reaches AI through a port.
+Version 0.9.0 (pre-1.0), released with Drishti i10a (`v2.9.11.i_10a`). The Java code is here: `java/drishti-ai-api` (the types and interfaces the framework compiles against) and `java/drishti-ai` (the providers, guards and MCP clients), group
+`com.ash.drishtiplatform.ai`, package `com.ash.drishtiplatform.ai`; build with `java/mvnw` (Drishti Tools 1.2.0 and Drishti API 0.9.0 are installed first). `config/ai` and `config/mcp` hold the example provider and MCP server files.
+The framework carries no copy: its server compiles against `drishti-ai-api`, and its executable jar carries the implementation unless it is built with `-Ddrishti.ai.skip=true`; without it AI answers `DRS-4019` ("AI is not configured").
+What comes before 1.0 is in [docs/DESIGN.md](docs/DESIGN.md) (the evaluation harness and the Python face are designed there and not part of 0.9.0). The release notes are [CHANGELOG.md](CHANGELOG.md).
 
 ## Documents
 

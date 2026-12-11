@@ -1,0 +1,35 @@
+<!-- Copyright (c) 2026 Ashutosh Sinha. Proprietary. All rights reserved. -->
+# Changelog
+
+## 0.9.0 (2026-12-11): the first release (pre-1.0)
+
+Drishti AI leaves the framework: its Java code (providers and models, the guards around every call, the MCP client, the tool packs) is imported with its history from `kernel/drishti-ai`, with `config/ai` and `config/mcp`.
+
+- `java/drishti-ai-api` (types only: the canonical chat, embedding and tool types, `LlmGateway`, `LlmRegistry`, `McpGateway`, `McpRegistry`, `LlmFactory` as interfaces, `AiRuntime` with its ServiceLoader factory and the AI-off runtime) is what the framework's server compiles against.
+- `java/drishti-ai` is the optional implementation: the providers (Anthropic, Azure OpenAI, Bedrock, Cohere, Gemini, Ollama, OpenAI and the OpenAI-compatible family, a mock), the prompt masker and the policy, the MCP clients (Streamable HTTP, a mock). Group `com.ash.drishtiplatform.ai`, package `com.ash.drishtiplatform.ai`.
+- Service files are named after their real interfaces (`ai.api.ProviderFactory`, `ai.api.McpClientFactory`), so providers and MCP clients load.
+- Retry settings are read through `RetryPolicy.of("drishti.retry", ...)` of Drishti Tools 1.2.0 (the host names the prefix; the keys are the same).
+- Builds on Drishti API 0.9.0 (`drishti-plugin-api`, `drishti-plugin-kit`) and Drishti Tools 1.2.0. AI is optional by rule: a framework built with `-Ddrishti.ai.skip=true`, or a server whose jar lacks the implementation, answers `DRS-4019` ("AI is not configured") and nothing else changes.
+
+**Part of Drishti i10a, the structure release (2026-12-11).** The extension API, Drishti AI, the platform engines and Rūpaka are products of their own, the server is carved into capability jars, and every Maven coordinate is `com.ash.drishtiplatform.<product>`. The versions that go together (the index repository's `COMPATIBILITY.md`, row `i10a`):
+
+| Product | Version | Tag |
+|---|---|---|
+| Drishti (framework) | i10a | `v2.9.11.i_10a` |
+| Drishti API | 0.9.0 | `v0.9.0` |
+| Drishti AI | 0.9.0 | `v0.9.0` |
+| Drishti Platform Engines | 0.2.0 | `v0.2.0` |
+| Rachana | 1.7.0 | `v1.7.0` |
+| Drishti Elements | 3.8.1 | `v3.8.1` |
+| Drishti Lake | 0.9.5 | `v0.9.5` |
+| Drishti Tools | 1.2.0 | `v1.2.0` |
+| GenUI sample | 1.2.2 | `v1.2.2` |
+| Drishti Rūpaka | 0.9.0 | `v0.9.0` |
+| Drishti Banking | 1.1.0 | `v1.1.0` |
+| Drishti Risk | 0.2.5 | `v0.2.5` |
+| Drishti Genomics | 0.1.2 | `v0.1.2` |
+
+Known items of i10a (all products): some Python tools tests that start a JVM are load-sensitive (they pass alone); the Rūpaka standalone host is not in i10a (Rūpaka 0.9.0 is the `rupaka` module);
+twelve framework mechanisms are covered only through Banking's tests; the Analytics engine is off by default until measured; the cluster Net tests are parked for Drill B (the final i10).
+
+Upgrade: take the i10a tags with `python clone_all.py --release i10a` and `build_all.py` of the index repository (Drishti AI is built after Drishti API and before the framework); the steps are in the framework's [Deployment and QA guide](https://github.com/drishti-platform/drishti/blob/v2.9.11.i_10a/docs/DEPLOYMENT_AND_QA_GUIDE.md) and, on Windows, [WINDOWS_DEPLOYMENT_i10a.md](https://github.com/drishti-platform/drishti/blob/v2.9.11.i_10a/docs/WINDOWS_DEPLOYMENT_i10a.md).

@@ -58,13 +58,13 @@ public final class DefaultAiRuntime implements AiRuntime {
                 all.addAll(l.providers());
             }
             return new ProviderConfigLoader.Loaded(all, errors);
-        }, s.defaultModel(), RetryPolicy.of(s.properties()::apply, "ai"));
+        }, s.defaultModel(), RetryPolicy.of("drishti.retry", s.properties()::apply, "ai"));
         this.llm.reload();
         LlmPolicy policy = new DefaultLlmPolicy(s.policy(), new PromptMasker(s.redactedFields(), s.policy().maskPatterns()), s.llmAudit(), Clock.systemUTC());
         this.gateway = new DefaultLlmGateway(llm, policy);
         this.mcp = new DefaultMcpRegistry(DefaultMcpRegistry.discover(s.extraMcpClients()), () -> s.mcpEnabled() && s.enabled()
                 ? McpServerConfigLoader.load(s.mcpDir(), s.properties()::apply) : new McpServerConfigLoader.Loaded(List.of(), Map.of()),
-                RetryPolicy.of(s.properties()::apply, "mcp"));
+                RetryPolicy.of("drishti.retry", s.properties()::apply, "mcp"));
         this.mcp.reload();
         this.mcpGateway = new DefaultMcpGateway(mcp, s.mcpSettings(), new PromptMasker(s.redactedFields(), s.policy().maskPatterns()), s.mcpAudit());
     }
