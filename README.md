@@ -11,18 +11,41 @@ Its users are the Drishti framework (kernel and modules), Drishti Rupaka (genera
 
 **AI is optional by rule.** Every product starts with no AI configured. Absence turns the AI features off and nothing else.
 
-## Status
+## What is here
 
-Version 0.9.0 (pre-1.0), released with Drishti i10a (`v2.9.11.i_10a`). The Java code is here: `java/drishti-ai-api` (the types and interfaces the framework compiles against) and `java/drishti-ai` (the providers, guards and MCP clients), group
-`com.ash.drishtiplatform.ai`, package `com.ash.drishtiplatform.ai`; build with `java/mvnw` (Drishti Tools 1.2.0 and Drishti API 0.9.0 are installed first). `config/ai` and `config/mcp` hold the example provider and MCP server files.
-The framework carries no copy: its server compiles against `drishti-ai-api`, and its executable jar carries the implementation unless it is built with `-Ddrishti.ai.skip=true`; without it AI answers `DRS-4019` ("AI is not configured").
-What comes before 1.0 is in [docs/DESIGN.md](docs/DESIGN.md) (the evaluation harness and the Python face are designed there and not part of 0.9.0). The release notes are [CHANGELOG.md](CHANGELOG.md).
+| Part | What it holds |
+|---|---|
+| `java/drishti-ai-api` | the types and interfaces a host compiles against: the canonical chat, embedding and tool types, the LLM and MCP gateways and registries, and the runtime that finds the implementation (or the AI-off runtime) |
+| `java/drishti-ai` | the optional implementation: model providers (Anthropic, Azure OpenAI, Bedrock, Cohere, Gemini, Ollama, OpenAI and the OpenAI-compatible family, a mock), the prompt masker and the policy, and the MCP clients (Streamable HTTP, a mock) |
+| `config/ai`, `config/mcp` | one example file per provider and per MCP server (`*.yaml.example`) |
+
+The Maven group and the Java package are `com.ash.drishtiplatform.ai`. The framework carries no copy: its server compiles against
+`drishti-ai-api`, and its executable jar carries the implementation unless it is built with `-Ddrishti.ai.skip=true`. Without the
+implementation, AI answers `DRS-4019` ("AI is not configured") and nothing else changes.
+
+## Build
+
+```text
+cd java && ./mvnw clean verify      # JDK 21 or later
+```
+
+Drishti Tools and Drishti API are installed first (from their release tags, or into a scratch repository with `-Dmaven.repo.local`).
+
+## Compatibility
+
+| Needs | Version |
+|---|---|
+| Drishti Tools | 1.2.0 |
+| Drishti API (`drishti-plugin-api`, `drishti-plugin-kit`) | built against 0.9.0; builds and verifies unchanged against 0.10.0 (`-Ddrishti.api.version=0.10.0`) |
+
+The versions that go together are in the index repository's `COMPATIBILITY.md`. Release notes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Documents
 
 | Document | What it is |
 |---|---|
-| [docs/DESIGN.md](docs/DESIGN.md) | The design: scope, inventory of what moves, module layout, API, guards, MCP, configuration, consumers, versioning, testing, migration, risks, open questions |
+| [docs/DESIGN.md](docs/DESIGN.md) | The design: scope, module layout, API, guards, MCP, configuration, consumers, versioning, testing |
+| [CHANGELOG.md](CHANGELOG.md) | Release notes |
 
 ## Licence
 
