@@ -2,7 +2,7 @@
 
 # Drishti AI: design
 
-**Status:** design; extraction planned in Drishti i10. **Grounded in:** the framework checkout at tag `v2.9.11.i_9f` (kernel module
+**Status:** the design the repository was built from; `java/drishti-ai-api` and `java/drishti-ai` hold the built parts, and the README lists what is here. **Grounded in:** the framework checkout at tag `v2.9.11.i_9f` (kernel module
 `kernel/drishti-ai`, `config/ai`, `config/mcp`, the server's AI classes), the GenUI sample (`drishti-genui-sample/app`), the Rachana
 repository (`eval/`, the GenUI kit) and the Drishti Rupaka design (section 13, "Drishti AI as its own product"). Anything marked **new**
 does not exist today.
