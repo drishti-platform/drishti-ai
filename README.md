@@ -4,7 +4,7 @@
 
 Drishti AI is the platform product that holds all AI and MCP code of the Drishti family: model providers and models, the guards around
 every call (masking, budgets, role and rate limits, audit), the MCP client and the Drishti tool packs, and the evaluation harness. It has
-Java and Python faces, its own repository and its own versions, and it sits beside Rachana, Elements and Lake. Rachana and Elements stay
+Java and Python faces, its own repository and its own releases, and it sits beside Rachana, Elements and Lake. Rachana and Elements stay
 the bedrock; Drishti AI is built on them, not the other way round.
 
 Its users are the Drishti framework (kernel and modules), Drishti Rupaka (generated BI) and the GenUI kit and sample.
@@ -33,12 +33,12 @@ Drishti Tools and Drishti API are installed first (from their release tags, or i
 
 ## Compatibility
 
-| Needs | Version |
+| Needs | Where the pin is |
 |---|---|
-| Drishti Tools | 1.2.0 |
-| Drishti API (`drishti-plugin-api`, `drishti-plugin-kit`) | built against 0.9.0; builds and verifies unchanged against 0.10.0 (`-Ddrishti.api.version=0.10.0`) |
+| Drishti Tools | `java/pom.xml` |
+| Drishti API (`drishti-plugin-api`, `drishti-plugin-kit`) | `drishti.api.version` in `java/pom.xml`; override it on the command line (`-Ddrishti.api.version=<version>`) to build against another release of the API |
 
-The versions that go together are in the index repository's `COMPATIBILITY.md`. Release notes: [CHANGELOG.md](CHANGELOG.md).
+The versions that go together are in the index repository's [COMPATIBILITY.md](https://github.com/drishti-platform/drishti-platform/blob/main/COMPATIBILITY.md). Release notes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Documents
 
