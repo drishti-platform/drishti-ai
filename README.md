@@ -7,6 +7,9 @@ every call (masking, budgets, role and rate limits, audit), the MCP client and t
 Java and Python faces, its own repository and its own versions, and it sits beside Rachana, Elements and Lake. Rachana and Elements stay
 the bedrock; Drishti AI is built on them, not the other way round.
 
+What is built today is the Java face: the providers, the guards and the MCP client with its registry and gateway. The Rachana tool pack stays with the
+GenUI kit (Rachana's `tools/sajha`) and the Sutra test set with Rachana (`eval/`); [docs/DESIGN.md](docs/DESIGN.md) says where each part of the scope lives.
+
 Its users are the Drishti framework (kernel and modules), Drishti Rupaka (generated BI) and the GenUI kit and sample.
 
 **AI is optional by rule.** Every product starts with no AI configured. Absence turns the AI features off and nothing else.
@@ -17,6 +20,7 @@ Its users are the Drishti framework (kernel and modules), Drishti Rupaka (genera
 |---|---|
 | `java/drishti-ai-api` | the types and interfaces a host compiles against: the canonical chat, embedding and tool types, the LLM and MCP gateways and registries, and the runtime that finds the implementation (or the AI-off runtime) |
 | `java/drishti-ai` | the optional implementation: model providers (Anthropic, Azure OpenAI, Bedrock, Cohere, Gemini, Ollama, OpenAI and the OpenAI-compatible family, a mock), the prompt masker and the policy, and the MCP clients (Streamable HTTP, a mock) |
+| MCP gateway for live feeds | the framework's MCP live feeds (a live table that follows an MCP tool) call through this repository's `McpGateway` and `McpRegistry`, so the allow-lists, the budgets and the audit apply to a feed as to any call |
 | `config/ai`, `config/mcp` | one example file per provider and per MCP server (`*.yaml.example`) |
 
 The Maven group and the Java package are `com.ash.drishtiplatform.ai`. The framework carries no copy: its server compiles against
