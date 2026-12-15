@@ -1,6 +1,10 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha. Proprietary. All rights reserved. -->
 # Changelog
 
+## Unreleased
+
+- `config/mcp/sajha-streams.yaml.example` (from the framework, where A6 first put it): the `streams:` mapping of a SAJHA server file that feeds live tables (the framework's `McpKindsGuardTest` scans it from the sibling checkout, `DRISHTI_AI_HOME`).
+
 ## 0.9.0 (2026-12-11): the first release (pre-1.0)
 
 Drishti AI leaves the framework: its Java code (providers and models, the guards around every call, the MCP client, the tool packs) is imported with its history from `kernel/drishti-ai`, with `config/ai` and `config/mcp`.
