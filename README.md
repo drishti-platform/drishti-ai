@@ -7,8 +7,8 @@ every call (masking, budgets, role and rate limits, audit), the MCP client and t
 Java and Python faces, its own repository and its own releases, and it sits beside Rachana, Elements and Lake. Rachana and Elements stay
 the bedrock; Drishti AI is built on them, not the other way round.
 
-What is built today is the Java face: the providers, the guards and the MCP client with its registry and gateway. The Rachana tool pack stays with the
-GenUI kit (Rachana's `tools/sajha`) and the Sutra test set with Rachana (`eval/`); [docs/DESIGN.md](docs/DESIGN.md) says where each part of the scope lives.
+What is here is the Java face: the providers, the guards and the MCP client with its registry and gateway. The Rachana tool pack stays with the
+GenUI kit (Rachana's `tools/sajha`) and the Sutra test set with Rachana (`eval/`); [docs/DESIGN.md](docs/DESIGN.md) says how the parts fit.
 
 Its users are the Drishti framework (kernel and modules), Drishti Rupaka (generated BI) and the GenUI kit and sample.
 
@@ -35,6 +35,15 @@ cd java && ./mvnw clean verify      # JDK 21 or later
 
 Drishti Tools and Drishti API are installed first (from their release tags, or into a scratch repository with `-Dmaven.repo.local`).
 
+Use it from a host: build `AiRuntime.Settings` (the switch, the two absolute folders, the policy, the audit sinks) and call `AiRuntime.open(settings)`;
+it returns the registries and gateways, or an AI-off runtime when the implementation is not on the class path.
+
+## IDE
+
+Open `java/pom.xml` as the project in IntelliJ IDEA (JDK 21 as the project SDK, Maven runner JRE: Use Project JDK) or as a Maven project in VS Code
+(Extension Pack for Java). The reactor is two modules (`drishti-ai-api`, `drishti-ai`); the tests run from the IDE as ordinary JUnit tests, with
+no outside service. There is no Python package yet, so no PyCharm project.
+
 ## Compatibility
 
 | Needs | Where the pin is |
@@ -48,7 +57,8 @@ The versions that go together are in the index repository's [COMPATIBILITY.md](h
 
 | Document | What it is |
 |---|---|
-| [docs/DESIGN.md](docs/DESIGN.md) | The design: scope, module layout, API, guards, MCP, configuration, consumers, versioning, testing |
+| [docs/DESIGN.md](docs/DESIGN.md) | The design: rules, the two modules, providers, the guards, MCP, configuration, consumers, testing |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | What is designed and not built |
 | [CHANGELOG.md](CHANGELOG.md) | Release notes |
 
 ## Licence
