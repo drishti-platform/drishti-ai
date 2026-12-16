@@ -1,7 +1,9 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha. Proprietary. All rights reserved. -->
 # Changelog
 
-## Unreleased
+## 0.9.1 (2026-12-15)
+
+- The Drishti API pin (`drishti.api.version`) moves from 0.9.0 to 0.11.0.
 
 - `config/mcp/sajha-streams.yaml.example` (from the framework, where A6 first put it): the `streams:` mapping of a SAJHA server file that feeds live tables (the framework's `McpKindsGuardTest` scans it from the sibling checkout, `DRISHTI_AI_HOME`).
 
