@@ -56,7 +56,7 @@ class OllamaProviderSchemaTest {
     @Test
     void theSchemaGoesInFormatAndTheSeedInOptions() throws Exception {
         try (StubServer s = new StubServer(x -> new String[] {"200", "application/json", OK})) {
-            Files.writeString(dir.resolve("o.yaml"), "type: ollama\nbase-url: " + s.url() + "\nmodels:\n  - name: q\n");
+            Files.writeString(dir.resolve("o.yaml"), "type: ollama\nbase-url: " + s.url() + "\ndefault-model: q\nmodels:\n  - name: q\n    capabilities: [chat]\n");
             ask(gateway(), ChatRequest.of(null, "", "q", 50, Duration.ofSeconds(10)).withResponseSchema(SCHEMA).withSeed(42));
             JsonNode b = new ObjectMapper().readTree(s.seen.get(0).body());
             assertThat(s.seen.get(0).path()).isEqualTo("/api/chat");

@@ -42,9 +42,6 @@ public abstract class BaseProvider implements LlmProvider {
             if (!"embedding".equals(m.kind()) && m.capabilities().equals(Set.of(Capability.CHAT))) {
                 caps.addAll(defaultChatCapabilities);
             }
-            if (!"embedding".equals(m.kind()) && defaultChatCapabilities.contains(Capability.JSON_SCHEMA)) {
-                caps.add(Capability.JSON_SCHEMA);                 // the provider's wire form carries a schema, whatever the catalog says of the model
-            }
             list.add(new ModelInfo(m.name(), config.name(), m.id(), m.kind(), caps, m.maxTokens(), m.temperature(),
                     m.costPer1kInput(), m.costPer1kOutput()));
         }

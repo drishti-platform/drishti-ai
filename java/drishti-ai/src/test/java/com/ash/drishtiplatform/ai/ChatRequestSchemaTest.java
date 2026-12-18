@@ -77,4 +77,15 @@ class ChatRequestSchemaTest {
             assertThat(s.seen).isEmpty();
         }
     }
+
+    @Test
+    void aModelWithItsOwnListHasWhatItListsSoWithoutJsonSchemaASchemaIsRefused() throws Exception {
+        try (StubServer s = new StubServer(x -> new String[] {"200", "application/json", "{}"})) {
+            Files.writeString(dir.resolve("o.yaml"), "type: ollama\nbase-url: " + s.url()
+                    + "\nmodels:\n  - name: q\n    capabilities: [chat, tool-calls]\n");
+            assertThatThrownBy(() -> ask(gateway(), ChatRequest.of(null, "", "q", 5, null).withResponseSchema(SCHEMA)))
+                    .isInstanceOf(LlmException.class).hasMessageContaining("json-schema");
+            assertThat(s.seen).isEmpty();
+        }
+    }
 }
