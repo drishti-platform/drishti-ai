@@ -134,6 +134,15 @@ public final class JsonHttp implements AutoCloseable {
     }
 
     /** The status as an exception: what the caller shows, without the body. */
+    /** Parses JSON text (a schema) for a request body. */
+    public static com.fasterxml.jackson.databind.JsonNode parse(String json) {
+        try {
+            return JSON.readTree(json);
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            throw new LlmException(LlmException.Kind.CONFIG, "the response schema is not valid JSON");
+        }
+    }
+
     public static LlmException statusError(int code) {
         String hint = switch (code) {
             case 401 -> "authentication failed: check the api key and where it is read from";

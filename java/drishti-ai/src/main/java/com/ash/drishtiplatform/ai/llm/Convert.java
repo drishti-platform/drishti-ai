@@ -62,7 +62,7 @@ public final class Convert {
             }
         }
         boolean json = r.responseFormat() != null && !"text".equals(r.responseFormat().type());
-        return new ChatRequest(model, "", msgs, tools, r.temperature(), r.maxOutputTokens(), json, timeout);
+        return new ChatRequest(model, "", msgs, tools, r.temperature(), r.maxOutputTokens(), json, r.responseFormat() != null && "json_schema".equals(r.responseFormat().type()) ? r.responseFormat().jsonSchema() : null, r.seed(), timeout);
     }
 
     /** The same request with the masked prompt a policy returned: the message texts replace the canonical ones, position by position. */

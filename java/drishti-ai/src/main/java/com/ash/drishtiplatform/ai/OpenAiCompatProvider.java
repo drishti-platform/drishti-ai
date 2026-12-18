@@ -58,7 +58,7 @@ public class OpenAiCompatProvider extends HttpProvider {
     }
 
     protected OpenAiCompatProvider(ProviderConfig c, String chat, String embed, String tokens) {
-        super(c, requireBase(c), Set.of(Capability.TOOL_CALLS, Capability.JSON_MODE));
+        super(c, requireBase(c), Set.of(Capability.TOOL_CALLS, Capability.JSON_MODE, Capability.JSON_SCHEMA));
         this.preset = LlmCatalog.preset(c.type());
         this.chatPath = c.setting("completions-path", c.setting("chat-path", chat));
         this.embedPath = c.setting("embeddings-path", embed);
@@ -153,8 +153,15 @@ public class OpenAiCompatProvider extends HttpProvider {
         if (t != null) {
             body.put("temperature", t);
         }
-        if (r.jsonMode()) {
+        if (r.responseSchema() != null) {
+            ObjectNode js = body.putObject("response_format");
+            js.put("type", "json_schema");
+            js.putObject("json_schema").put("name", "answer").put("strict", true).set("schema", JsonHttp.parse(r.responseSchema()));
+        } else if (r.jsonMode()) {
             body.putObject("response_format").put("type", "json_object");
+        }
+        if (r.seed() != null) {
+            body.put("seed", r.seed());
         }
         if (!r.tools().isEmpty()) {
             body.set("tools", functionTools(r));

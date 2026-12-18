@@ -26,10 +26,12 @@ import java.util.List;
  * @param messages the conversation, oldest first
  * @param tools functions the model may ask for (needs the TOOL_CALLS capability)
  * @param jsonMode ask for a JSON object answer (needs the JSON_MODE capability)
+ * @param responseSchema a JSON Schema (as JSON text) the answer must follow; null = none (needs the JSON_SCHEMA capability; wins over jsonMode)
+ * @param seed a sampling seed for repeatable answers; null = the provider's default (providers that have no seed ignore it)
  * @param timeout how long to wait for the whole answer; null = the provider's configured timeout
  */
 public record ChatRequest(String model, String system, List<ChatMessage> messages, List<ToolSpec> tools, Double temperature,
-        Integer maxTokens, boolean jsonMode, Duration timeout) {
+        Integer maxTokens, boolean jsonMode, String responseSchema, Integer seed, Duration timeout) {
 
     public ChatRequest {
         system = system == null ? "" : system;
@@ -39,15 +41,24 @@ public record ChatRequest(String model, String system, List<ChatMessage> message
 
     /** A system instruction and one user turn. */
     public static ChatRequest of(String model, String system, String user, Integer maxTokens, Duration timeout) {
-        return new ChatRequest(model, system, List.of(ChatMessage.user(user)), List.of(), null, maxTokens, false, timeout);
+        return new ChatRequest(model, system, List.of(ChatMessage.user(user)), List.of(), null, maxTokens, false, null, null, timeout);
     }
 
     public ChatRequest withModel(String m) {
-        return new ChatRequest(m, system, messages, tools, temperature, maxTokens, jsonMode, timeout);
+        return new ChatRequest(m, system, messages, tools, temperature, maxTokens, jsonMode, responseSchema, seed, timeout);
     }
 
     public ChatRequest withText(String newSystem, List<ChatMessage> newMessages) {
-        return new ChatRequest(model, newSystem, newMessages, tools, temperature, maxTokens, jsonMode, timeout);
+        return new ChatRequest(model, newSystem, newMessages, tools, temperature, maxTokens, jsonMode, responseSchema, seed, timeout);
+    }
+
+    /** The same request asking for an answer that follows this JSON Schema (JSON text). */
+    public ChatRequest withResponseSchema(String schema) {
+        return new ChatRequest(model, system, messages, tools, temperature, maxTokens, jsonMode, schema, seed, timeout);
+    }
+
+    public ChatRequest withSeed(Integer s) {
+        return new ChatRequest(model, system, messages, tools, temperature, maxTokens, jsonMode, responseSchema, s, timeout);
     }
 
     /** All text the prompt carries, for size decisions. */

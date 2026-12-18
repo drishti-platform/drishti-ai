@@ -47,7 +47,7 @@ import java.util.Set;
 public final class OllamaProvider extends HttpProvider {
 
     OllamaProvider(ProviderConfig c) {
-        super(c, normalize(c.baseUrl()), Set.of(Capability.TOOL_CALLS, Capability.JSON_MODE));
+        super(c, normalize(c.baseUrl()), Set.of(Capability.TOOL_CALLS, Capability.JSON_MODE, Capability.JSON_SCHEMA));
     }
 
     public static String normalize(String url) {
@@ -126,8 +126,13 @@ public final class OllamaProvider extends HttpProvider {
         if (!config.setting("num-ctx", "").isEmpty()) {
             o.put("num_ctx", Integer.parseInt(config.setting("num-ctx", "0")));
         }
-        if (r.jsonMode()) {
+        if (r.responseSchema() != null) {
+            body.set("format", JsonHttp.parse(r.responseSchema()));          // a JSON Schema in format: the decoder is constrained to it
+        } else if (r.jsonMode()) {
             body.put("format", "json");
+        }
+        if (r.seed() != null) {
+            o.put("seed", r.seed());
         }
         if (!config.setting("keep-alive", "").isEmpty()) {
             body.set("keep_alive", JsonHttp.JSON.valueToTree(scalar(config.setting("keep-alive", ""))));

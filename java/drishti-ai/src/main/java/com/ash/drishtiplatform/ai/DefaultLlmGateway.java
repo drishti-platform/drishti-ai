@@ -72,6 +72,9 @@ public final class DefaultLlmGateway implements LlmGateway {
         if (masked.jsonMode() && !info.capabilities().contains(Capability.JSON_MODE)) {
             throw new LlmException(LlmException.Kind.UNSUPPORTED, "model " + info.ref() + " has no json-mode");
         }
+        if (masked.responseSchema() != null && !info.capabilities().contains(Capability.JSON_SCHEMA)) {
+            throw new LlmException(LlmException.Kind.UNSUPPORTED, "model " + info.ref() + " has no json-schema");
+        }
         if (!masked.tools().isEmpty() && !info.capabilities().contains(Capability.TOOL_CALLS)) {
             throw new LlmException(LlmException.Kind.UNSUPPORTED, "model " + info.ref() + " has no tool-calls");
         }

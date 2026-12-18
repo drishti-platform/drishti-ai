@@ -70,7 +70,7 @@ public final class MockProvider extends BaseProvider {
     private final AtomicLong calls = new AtomicLong();
 
     MockProvider(ProviderConfig c) {
-        super(c, Set.of(Capability.TOOL_CALLS, Capability.JSON_MODE));
+        super(c, Set.of(Capability.TOOL_CALLS, Capability.JSON_MODE, Capability.JSON_SCHEMA));
         this.reply = c.setting("mock.reply", null);
         this.latencyMs = num(c.setting("mock.latency-ms", "0"));
         this.fail = c.setting("mock.fail", "");
@@ -141,10 +141,21 @@ public final class MockProvider extends BaseProvider {
             throw new LlmException(LlmException.Kind.FAILED, hit.error());
         }
         String text = hit != null ? hit.reply() : reply != null ? reply : "echo: " + last;
+        if (r.responseSchema() != null && !isJsonObject(text)) {
+            text = SchemaSample.of(r.responseSchema()).toString();          // honours the schema: a minimal answer that follows it
+        }
         List<ToolCall> tools = hit != null && !hit.tool().isEmpty() ? List.of(new ToolCall("mock-" + n, hit.tool(), hit.toolArgs())) : List.of();
         int in = (r.promptChars() + 3) / 4;
         int out = (text.length() + 3) / 4;
         return new ChatResponse(text, tools, info.id(), tools.isEmpty() ? "stop" : "tool_calls", new Usage(in, out, info.cost(in, out)));
+    }
+
+    private static boolean isJsonObject(String t) {
+        try {
+            return JsonHttp.parse(t).isObject();
+        } catch (LlmException e) {
+            return false;
+        }
     }
 
     private static void pause(long ms) {
