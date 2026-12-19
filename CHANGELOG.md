@@ -14,6 +14,7 @@
   `config/ai/sutra-local.Modelfile.example` for an air-gapped site, and `config/ai/sutra-local.weights.lock` (the reference weights: id,
   model-layer sha256, size, licence). `SutraLocalProfileTest`: the profile loads, is off, holds answers to a schema at temperature 0, every model is
   in the lock, and only `.example` files are shipped in `config/ai`. Design: docs/DESIGN.md §3.
+- **Java 25 (i12).** The build level and the compiler plugin (3.14.1) move to Java 25; Java 21 is retired.
 
 ## 0.9.1 (2026-12-15)
 

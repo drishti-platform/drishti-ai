@@ -86,7 +86,7 @@ final class EntraTokenSource {
     }
 
     /** A token, fetched again a minute before it expires. A lock, not {@code synchronized}: the fetch reads a file and calls the
-     *  token endpoint, and blocking under {@code synchronized} pins a virtual thread on Java 21. */
+     *  token endpoint, and blocking under {@code synchronized} pins a virtual thread before Java 24. */
     String token() {
         lock.lock();
         try {
