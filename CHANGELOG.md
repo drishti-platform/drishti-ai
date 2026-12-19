@@ -1,6 +1,20 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha. Proprietary. All rights reserved. -->
 # Changelog
 
+## Unreleased (i12)
+
+- **A `json_schema` response format asks for the json-schema capability only.** `Convert.toLegacy` set JSON mode for every non-text format, so a model listed with `[chat, json-schema]` (the local Sutra profile) was refused "has no json-mode" on a schema request; the schema now wins over JSON mode as `ChatRequest` says. `json_object` (and a schema type with no schema) is JSON mode as before. Test: `ConvertResponseFormatTest`.
+- **Answers held to a schema (Sutra S3 b).** `ChatRequest.responseSchema` (a JSON Schema as text) and `seed`; the capability `JSON_SCHEMA`
+  (`json-schema` in a provider file). Ollama sends the schema in `format`, the OpenAI-compatible family as `response_format` `json_schema`
+  (strict); the mock answers a sample that follows the schema. A provider grants no capability on its own: a model's own list decides. The catalogue
+  flags `qwen3`, `qwen3:8b` and `qwen3:4b` on Ollama with `json-schema` (`LlmCatalog` reads the flag).
+
+- **The local Sutra model's profile (Sutra S3 g).** `config/ai/sutra-local.yaml.example` (off as shipped; `sutra-gpu` and `sutra-cpu` at
+  temperature 0 with `json-schema`, `catalogue: false`, `think: false`, a fixed context, a short keep-alive),
+  `config/ai/sutra-local.Modelfile.example` for an air-gapped site, and `config/ai/sutra-local.weights.lock` (the reference weights: id,
+  model-layer sha256, size, licence). `SutraLocalProfileTest`: the profile loads, is off, holds answers to a schema at temperature 0, every model is
+  in the lock, and only `.example` files are shipped in `config/ai`. Design: docs/DESIGN.md §3.
+
 ## 0.9.1 (2026-12-15)
 
 - The Drishti API pin (`drishti.api.version`) moves from 0.9.0 to 0.11.0.

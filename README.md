@@ -14,6 +14,10 @@ Its users are the Drishti framework (kernel and modules), Drishti Rupaka (genera
 
 **AI is optional by rule.** Every product starts with no AI configured. Absence turns the AI features off and nothing else.
 
+**A local model, held to a schema.** A request may carry an answer schema; a model that lists `json-schema` (Ollama, the OpenAI-compatible
+family) is held to it. The local Sutra model is one such provider file for a model server of the bank's own (off as shipped; Drishti never fetches
+or ships weights): docs/DESIGN.md §3.
+
 ## What is here
 
 | Part | What it holds |
@@ -21,7 +25,7 @@ Its users are the Drishti framework (kernel and modules), Drishti Rupaka (genera
 | `java/drishti-ai-api` | the types and interfaces a host compiles against: the canonical chat, embedding and tool types, the LLM and MCP gateways and registries, and the runtime that finds the implementation (or the AI-off runtime) |
 | `java/drishti-ai` | the optional implementation: model providers (Anthropic, Azure OpenAI, Bedrock, Cohere, Gemini, Ollama, OpenAI and the OpenAI-compatible family, a mock), the prompt masker and the policy, and the MCP clients (Streamable HTTP, a mock) |
 | MCP gateway for live feeds | the framework's MCP live feeds (a live table that follows an MCP tool) call through this repository's `McpGateway` and `McpRegistry`, so the allow-lists, the budgets and the audit apply to a feed as to any call |
-| `config/ai`, `config/mcp` | one example file per provider and per MCP server (`*.yaml.example`) |
+| `config/ai`, `config/mcp` | one example file per provider and per MCP server (`*.yaml.example`); the local Sutra model's profile (`sutra-local.yaml.example`), its Modelfile example and its weights lock |
 
 The Maven group and the Java package are `com.ash.drishtiplatform.ai`. The framework carries no copy: its server compiles against
 `drishti-ai-api`, and its executable jar carries the implementation unless it is built with `-Ddrishti.ai.skip=true`. Without the

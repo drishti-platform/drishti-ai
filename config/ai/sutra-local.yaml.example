@@ -1,0 +1,31 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti AI. Proprietary: see the LICENSE file at the root of this repository.
+#
+# The local Sutra model (Sutra S3): one provider file for a model server on your own machine or network, holding the answer to a JSON schema.
+# Copy to config/ai/sutra-local.yaml (no .example) and set enabled: true and drishti.ai.enabled=true. OFF as shipped: with no such file
+# nothing calls a local model, and nothing else changes.
+# Drishti never fetches weights: place them on the model server once (a pull where the internet is allowed, or the
+# Modelfile example sutra-local.Modelfile.example in an air-gapped site). sutra-local.weights.lock names the reference weights.
+# Placing the weights and the profile are described in docs/DESIGN.md, "The local Sutra model". Every value here is a default you may change: the server kind, its address, the model names, the decoding.
+name: sutra-local                            # the provider's name, as Admin → AI lists it
+type: ollama                                 # or openai_compatible / vllm / lmstudio for another server (see their own .example files)
+enabled: false
+base-url: http://localhost:11434            # the model server; a bare host:port gets http://
+timeout: 120s                                # one constrained answer; a first call also loads the model
+retries: 1
+keep-alive: 2m                               # the server frees the model's memory soon after the last answer
+num-ctx: 8192                                # the context size (card + offered fragments + question)
+think: false                                 # the model's own thinking mode off: the answer schema starts with a short reasoning field instead
+catalogue: false                             # only the models listed here (the weights lock names them)
+default-model: sutra-gpu
+models:
+  - name: sutra-gpu                          # a GPU with 8 GB or more
+    id: qwen3:8b
+    capabilities: [chat, json-schema]        # json-schema: the server holds the answer to the request's schema
+    temperature: 0.0
+    max-tokens: 1024
+  - name: sutra-cpu                          # no GPU: the smaller model, slower
+    id: qwen3:4b
+    capabilities: [chat, json-schema]
+    temperature: 0.0
+    max-tokens: 1024
