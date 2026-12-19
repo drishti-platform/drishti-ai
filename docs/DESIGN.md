@@ -48,6 +48,19 @@ problem is reported by name in the registry (`fileErrors()`) and the others stil
 retry board for providers that failed and `retryNow()`, and answers `chat(ref)` and `embedding(ref)` for a `provider/model` reference. The
 example of every type is in `config/ai/*.yaml.example` (copy without `.example`).
 
+**Answers held to a schema.** A chat request may carry `responseSchema` (a JSON Schema as text) and a `seed`. A model that lists the capability
+`json-schema` (`JSON_SCHEMA`) is sent the schema: Ollama in `format`, the OpenAI-compatible family as `response_format` `json_schema` (strict); the
+mock answers a sample that follows it. A model without the capability is refused at the gateway. A model's own capability list decides: the provider
+grants nothing on its own, and the catalogue flags only the models measured with a schema (the Qwen3 models on Ollama).
+
+**The local Sutra model.** `config/ai/sutra-local.yaml.example` is one provider file for a model server on the bank's own machine or network
+(Ollama by default; any type above serves): off as shipped, `catalogue: false` (only the two models it lists), `think: false`, a fixed context
+(`num-ctx`), a short `keep-alive`, and two logical models at temperature 0 with `json-schema`: `sutra-gpu` (the larger model, a GPU of 8 GB or more)
+and `sutra-cpu` (the smaller one, no GPU). Drishti never fetches or ships weights: the operator places them on the model server once, by a pull where
+the internet is allowed, or in an air-gapped site from the GGUF file with `config/ai/sutra-local.Modelfile.example` (`ollama create <id> -f ...`).
+`config/ai/sutra-local.weights.lock` names the reference weights (id, model-layer sha256, size, licence) the evaluation numbers are measured with;
+compare it with what the model server holds. The model names, the address and the decoding are settings of this file, never code.
+
 ## 4. The call path and its guards
 
 Every model call goes through `LlmGateway`, and so through `LlmPolicy.before` and `after`.
@@ -58,7 +71,7 @@ Every model call goes through `LlmGateway`, and so through `LlmPolicy.before` an
 | Roles per feature | a feature's `roles` list; a feature not listed is open to every signed-in user |
 | Rate limits | `per-user-per-minute`, `per-user-per-day`, and a per-feature minute override; 0 means none |
 | Budget | `cost-per-user-per-day` in the unit of each model's prices; a model with no prices is free and never capped |
-| Capabilities | a model declares `chat`, `tool-calls`, `streaming`, embeddings; a call it cannot serve is refused at the gateway |
+| Capabilities | a model declares `chat`, `tool-calls`, `streaming`, `json-mode`, `json-schema`, embeddings; a call it cannot serve is refused at the gateway |
 | Audit | one record per call, metadata only, to the host's sink (`llmAudit`); never the prompt, the answer or a row |
 | Tally | per provider and per MCP server: calls, failures, last ok, last failure, last error, for the host's admin screens |
 

@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti AI. Proprietary: see the LICENSE file at the root of this repository.
+#
+# The reference weights of the local Sutra model: the ones the evaluation numbers are measured with. Drishti never fetches or ships
+# weights; compare these digests with what your model server holds (the model layer's sha256). Read from the model server's own
+# manifest and the licence the weights carry, on the reference machine, 2026-12-19.
+weights:
+  - id: qwen3:8b
+    profile-model: sutra-gpu
+    format: gguf
+    model-layer: sha256:a3de86cd1c132c822487ededd47a324c50491393e6565cd14bafa40d0b8e686f
+    bytes: 5225374496
+    licence: Apache-2.0
+  - id: qwen3:4b
+    profile-model: sutra-cpu
+    model-layer: not recorded            # not pulled on the reference machine yet: recorded with its first measured run
+    licence: Apache-2.0

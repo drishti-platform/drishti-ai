@@ -1,0 +1,10 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti AI. Proprietary: see the LICENSE file at the root of this repository.
+#
+# The local Sutra model in an air-gapped site (no pull): copy the GGUF file of the weights named in sutra-local.weights.lock beside this
+# file as sutra-local.Modelfile (no .example), then on the model server:
+#     ollama create qwen3:8b -f sutra-local.Modelfile
+# The chat template is read from the GGUF file. The name you create is the id the profile file (sutra-local.yaml) names; change both together.
+FROM ./weights.gguf
+PARAMETER temperature 0
+PARAMETER num_ctx 8192
