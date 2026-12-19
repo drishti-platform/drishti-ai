@@ -1,6 +1,10 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha. Proprietary. All rights reserved. -->
 # Changelog
 
+## Unreleased (i12)
+
+- **JUnit 6.1.3 (i12).** Jupiter and Platform share one number (6.1.3) in every build; test sources changed only where the compiler or a test said so.
+
 ## 0.9.1 (2026-12-15)
 
 - The Drishti API pin (`drishti.api.version`) moves from 0.9.0 to 0.11.0.
