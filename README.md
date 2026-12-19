@@ -30,7 +30,7 @@ implementation, AI answers `DRS-4019` ("AI is not configured") and nothing else 
 ## Build
 
 ```text
-cd java && ./mvnw clean verify      # JDK 21 or later
+cd java && ./mvnw clean verify      # JDK 25
 ```
 
 Drishti Tools and Drishti API are installed first (from their release tags, or into a scratch repository with `-Dmaven.repo.local`).
@@ -40,7 +40,7 @@ it returns the registries and gateways, or an AI-off runtime when the implementa
 
 ## IDE
 
-Open `java/pom.xml` as the project in IntelliJ IDEA (JDK 21 as the project SDK, Maven runner JRE: Use Project JDK) or as a Maven project in VS Code
+Open `java/pom.xml` as the project in IntelliJ IDEA (JDK 25 as the project SDK, Maven runner JRE: Use Project JDK) or as a Maven project in VS Code
 (Extension Pack for Java). The reactor is two modules (`drishti-ai-api`, `drishti-ai`); the tests run from the IDE as ordinary JUnit tests, with
 no outside service. There is no Python package yet, so no PyCharm project.
 

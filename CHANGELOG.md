@@ -1,6 +1,10 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha. Proprietary. All rights reserved. -->
 # Changelog
 
+## Unreleased (i12)
+
+- **Java 25 (i12).** The build level and the compiler plugin (3.14.1) move to Java 25; Java 21 is retired.
+
 ## 0.9.1 (2026-12-15)
 
 - The Drishti API pin (`drishti.api.version`) moves from 0.9.0 to 0.11.0.
