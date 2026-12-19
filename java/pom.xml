@@ -35,7 +35,7 @@
     <drishti.api.version>0.11.0</drishti.api.version>
     <drishti.tools.version>1.2.0</drishti.tools.version>
     <spring-boot.version>3.5.16</spring-boot.version>
-    <spring-ai.version>1.0.3</spring-ai.version>
+    <spring-ai.version>1.1.8</spring-ai.version>
     <awssdk.version>2.61.4</awssdk.version>
   </properties>
 

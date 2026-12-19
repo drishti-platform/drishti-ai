@@ -3,7 +3,7 @@
 
 ## Unreleased (i12)
 
-- **Build and libraries (i12).** maven-compiler-plugin 3.16.0; AWS SDK 2.61.4 (Bedrock clients).
+- **Build and libraries (i12).** maven-compiler-plugin 3.16.0; AWS SDK 2.61.4 (Bedrock clients); Spring AI 1.1.8 (the last 1.x, runs on Boot 3.5; 2.x is Boot 4).
 - **Java 25 (i12).** The build level and the compiler plugin (3.14.1) move to Java 25; Java 21 is retired.
 
 ## 0.9.1 (2026-12-15)
