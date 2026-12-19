@@ -15,6 +15,7 @@
   model-layer sha256, size, licence). `SutraLocalProfileTest`: the profile loads, is off, holds answers to a schema at temperature 0, every model is
   in the lock, and only `.example` files are shipped in `config/ai`. Design: docs/DESIGN.md §3.
 - **Build and libraries (i12).** maven-compiler-plugin 3.16.0; AWS SDK 2.61.4 (Bedrock clients); Spring AI 1.1.8 (the last 1.x, runs on Boot 3.5; 2.x is Boot 4).
+- **JUnit 6.1.3 (i12).** Jupiter and Platform share one number (6.1.3) in every build; test sources changed only where the compiler or a test said so.
 - **Java 25 (i12).** The build level and the compiler plugin (3.14.1) move to Java 25; Java 21 is retired.
 
 ## 0.9.1 (2026-12-15)
