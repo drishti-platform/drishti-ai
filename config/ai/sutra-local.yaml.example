@@ -7,6 +7,7 @@
 # Drishti never fetches weights: place them on the model server once (a pull where the internet is allowed, or the
 # Modelfile example sutra-local.Modelfile.example in an air-gapped site). sutra-local.weights.lock names the reference weights.
 # Placing the weights and the profile are described in docs/DESIGN.md, "The local Sutra model". Every value here is a default you may change: the server kind, its address, the model names, the decoding.
+
 name: sutra-local                            # the provider's name, as Admin → AI lists it
 type: ollama                                 # or openai_compatible / vllm / lmstudio for another server (see their own .example files)
 enabled: false
