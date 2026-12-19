@@ -608,6 +608,36 @@
     ]
    },
    {
+    "id": "qwen3:8b",
+    "kind": "chat",
+    "context": 40000,
+    "max-output": 8192,
+    "input-per-mtok": 0,
+    "output-per-mtok": 0,
+    "tools": true,
+    "json": true,
+    "json-schema": true,
+    "vision": false,
+    "tags": [
+     "local"
+    ]
+   },
+   {
+    "id": "qwen3:4b",
+    "kind": "chat",
+    "context": 40000,
+    "max-output": 8192,
+    "input-per-mtok": 0,
+    "output-per-mtok": 0,
+    "tools": true,
+    "json": true,
+    "json-schema": true,
+    "vision": false,
+    "tags": [
+     "local"
+    ]
+   },
+   {
     "id": "qwen3",
     "kind": "chat",
     "context": 40000,
@@ -616,6 +646,7 @@
     "output-per-mtok": 0,
     "tools": true,
     "json": true,
+    "json-schema": true,
     "vision": false,
     "tags": [
      "local"

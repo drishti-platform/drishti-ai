@@ -88,6 +88,9 @@ public final class LlmCatalog {
                 if (e.path("json").asBoolean()) {
                     caps.add(Capability.JSON_MODE);
                 }
+                if (e.path("json-schema").asBoolean()) {
+                    caps.add(Capability.JSON_SCHEMA);
+                }
             }
             out.add(new ProviderConfig.ModelConfig(logicalName(e.path("id").asText()), e.path("id").asText(), emb ? "embedding" : "chat", null, null, caps,
                     e.path("input-per-mtok").asDouble() / 1000, e.path("output-per-mtok").asDouble() / 1000));

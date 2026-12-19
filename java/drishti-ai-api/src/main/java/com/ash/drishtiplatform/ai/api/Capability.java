@@ -17,9 +17,9 @@ package com.ash.drishtiplatform.ai.api;
 
 /** What a provider or a model can do; a caller asks before it relies on one. */
 public enum Capability {
-    CHAT, STREAMING, TOOL_CALLS, EMBEDDINGS, JSON_MODE;
+    CHAT, STREAMING, TOOL_CALLS, EMBEDDINGS, JSON_MODE, JSON_SCHEMA;
 
-    /** The name written in a provider file: {@code chat}, {@code tool-calls}, {@code json-mode}. */
+    /** The name written in a provider file: {@code chat}, {@code tool-calls}, {@code json-mode}, {@code json-schema}. */
     @com.fasterxml.jackson.annotation.JsonValue
     public String id() {
         return name().toLowerCase(java.util.Locale.ROOT).replace('_', '-');
