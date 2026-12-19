@@ -3,6 +3,7 @@
 
 ## Unreleased (i12)
 
+- **Build and libraries (i12).** maven-compiler-plugin 3.16.0; AWS SDK 2.61.4 (Bedrock clients).
 - **Java 25 (i12).** The build level and the compiler plugin (3.14.1) move to Java 25; Java 21 is retired.
 
 ## 0.9.1 (2026-12-15)
