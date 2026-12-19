@@ -4,6 +4,7 @@
 ## Unreleased (i12)
 
 - **JUnit 6.1.3 (i12).** Jupiter and Platform share one number (6.1.3) in every build; test sources changed only where the compiler or a test said so.
+- **Java 25 (i12).** The build level and the compiler plugin (3.14.1) move to Java 25; Java 21 is retired.
 
 ## 0.9.1 (2026-12-15)
 

@@ -199,6 +199,6 @@ public final class JsonHttp implements AutoCloseable {
 
     @Override
     public void close() {
-        // the JDK client holds no resources of its own to release before Java 21; a client built on 21 is closed by the garbage collector
+        // nothing to close: the JDK client is released by the garbage collector
     }
 }
