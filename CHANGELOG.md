@@ -1,7 +1,7 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha. Proprietary. All rights reserved. -->
 # Changelog
 
-## Unreleased (i12)
+## 0.10.0 (2026-12-22)
 
 - **A `json_schema` response format asks for the json-schema capability only.** `Convert.toLegacy` set JSON mode for every non-text format, so a model listed with `[chat, json-schema]` (the local Sutra profile) was refused "has no json-mode" on a schema request; the schema now wins over JSON mode as `ChatRequest` says. `json_object` (and a schema type with no schema) is JSON mode as before. Test: `ConvertResponseFormatTest`.
 - **Answers held to a schema (Sutra S3 b).** `ChatRequest.responseSchema` (a JSON Schema as text) and `seed`; the capability `JSON_SCHEMA`
