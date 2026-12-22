@@ -1,7 +1,7 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha. Proprietary. All rights reserved. -->
 # Changelog
 
-## Unreleased
+## 0.10.1 (2026-12-22)
 
 - **Built on the Drishti engine API 1.1.0**, the level of the framework that loads Python engines without a JAR. Install it with a framework of this level.
 

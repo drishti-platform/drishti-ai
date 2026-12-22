@@ -19,7 +19,7 @@
   <parent>
     <groupId>com.ash.drishtiplatform.ai</groupId>
     <artifactId>drishti-ai-parent</artifactId>
-    <version>0.10.0</version>
+    <version>0.10.1</version>
     <relativePath>../pom.xml</relativePath>
   </parent>
   <artifactId>drishti-ai-api</artifactId>
