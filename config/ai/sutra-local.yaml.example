@@ -6,6 +6,7 @@
 # nothing calls a local model, and nothing else changes.
 # Drishti never fetches weights: place them on the model server once (a pull where the internet is allowed, or the
 # Modelfile example sutra-local.Modelfile.example in an air-gapped site). sutra-local.weights.lock names the reference weights.
+# Drishti's GenUI uses it for Ask's direct profile (drishti.genui.ask.model) and for local-model applications (drishti.genui.local-app.model, off until its ship rule passes).
 # Placing the weights and the profile are described in docs/DESIGN.md, "The local Sutra model". Every value here is a default you may change: the server kind, its address, the model names, the decoding.
 
 name: sutra-local                            # the provider's name, as Admin → AI lists it

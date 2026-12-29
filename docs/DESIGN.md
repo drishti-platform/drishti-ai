@@ -61,7 +61,9 @@ grants nothing on its own, and the catalogue flags only the models measured with
 and `sutra-cpu` (the smaller one, no GPU). Drishti never fetches or ships weights: the operator places them on the model server once, by a pull where
 the internet is allowed, or in an air-gapped site from the GGUF file with `config/ai/sutra-local.Modelfile.example` (`ollama create <id> -f ...`).
 `config/ai/sutra-local.weights.lock` names the reference weights (id, model-layer sha256, size, licence) the evaluation numbers are measured with;
-compare it with what the model server holds. The model names, the address and the decoding are settings of this file, never code.
+compare it with what the model server holds. The model names, the address and the decoding are settings of this file, never code. Two Drishti features call the local model through this file:
+Ask's direct profile and the local-model application (`drishti.genui.local-app.*`: the server plans the pages from a recipe, the model writes one page at a
+time held to that page's answer schema). Both are off until switched on, and the application also until its ship rule passes on a measured held-out run.
 
 ## 4. The call path and its guards
 

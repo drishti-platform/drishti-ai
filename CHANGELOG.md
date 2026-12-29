@@ -1,6 +1,11 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha. Proprietary. All rights reserved. -->
 # Changelog
 
+## 0.10.3 (unreleased)
+
+- The local Sutra model's documents name the second Drishti feature that calls it: the local-model application (L1, one page at a time over a
+  server-made plan, off until its ship rule passes). No code change.
+
 ## 0.10.2 (unreleased)
 
 - Documentation checked against the code: the README, the provider examples and the roadmap.

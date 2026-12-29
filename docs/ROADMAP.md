@@ -12,7 +12,9 @@ kinds, a fragment library), which suits a small model, and nothing a model write
 only draws what passed.
 
 **Built.** The local provider profile (`config/ai/sutra-local.yaml.example`, off as shipped), the weights lock and answers held to a
-schema are in the product ([DESIGN.md](DESIGN.md) section 3). The stages below are not.
+schema are in the product ([DESIGN.md](DESIGN.md) section 3). Drishti uses them in two places: Ask's direct profile (one answer per question)
+and a local-model application (L1 only, one page at a time over a plan the server makes from a recipe, off unless the ship rule passes on the
+held-out numbers for that very model; Drishti's GENUI_GUIDE.md section 3). The measured stages below are not done.
 
 **Shape.** The local model sits behind the same provider interface as `ollama`, `vllm` and `lmstudio`, so GenUI behaves the same whichever
 model answers. Optional and off by default, like every outside service.
