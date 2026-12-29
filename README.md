@@ -4,7 +4,7 @@
 
 Drishti AI is the platform product that holds all AI and MCP code of the Drishti family: model providers and models, the guards around
 every call (masking, budgets, role and rate limits, audit), the MCP client and the Drishti tool packs, and the evaluation harness. It has
-Java and Python faces, its own repository and its own releases, and it sits beside Rachana, Elements and Lake. Rachana and Elements stay
+its own repository and its own releases, and it sits beside Rachana, Elements and Lake. Rachana and Elements stay
 the bedrock; Drishti AI is built on them, not the other way round.
 
 What is here is the Java face: the providers, the guards and the MCP client with its registry and gateway. The Rachana tool pack stays with the

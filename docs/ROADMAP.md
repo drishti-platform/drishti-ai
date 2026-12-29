@@ -11,8 +11,11 @@ installation makes GenUI usable there, with nothing leaving the machine. Sutra i
 kinds, a fragment library), which suits a small model, and nothing a model writes ever runs: Rachana checks each Sutra and Elements
 only draws what passed.
 
-**Shape.** A local model provider beside the outside providers (the same provider interface as `ollama`, `vllm` and `lmstudio`), so
-GenUI behaves the same whichever model answers. Optional and off by default, like every outside service.
+**Built.** The local provider profile (`config/ai/sutra-local.yaml.example`, off as shipped), the weights lock and answers held to a
+schema are in the product ([DESIGN.md](DESIGN.md) section 3). The stages below are not.
+
+**Shape.** The local model sits behind the same provider interface as `ollama`, `vllm` and `lmstudio`, so GenUI behaves the same whichever
+model answers. Optional and off by default, like every outside service.
 
 **Stages.** Each stage is decided by the numbers of the one before.
 

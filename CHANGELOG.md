@@ -3,6 +3,7 @@
 
 ## 0.10.1 (2026-12-29)
 
+- Documentation checked against the code: the README, the provider examples and the roadmap.
 - **Built on the Drishti engine API 1.1.0**, the level of the framework that loads Python engines without a JAR. Install it with a framework of this level.
 
 ## 0.10.0 (2026-12-20)

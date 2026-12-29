@@ -46,7 +46,9 @@ Common keys: `name`, `type`, `enabled`, `base-url`, `api-key` (`${ENV}`), `timeo
 `capabilities` such as `chat` and `tool-calls`, `kind: embedding`), and the shared `tls` and `proxy` blocks of the connectors. A file with a
 problem is reported by name in the registry (`fileErrors()`) and the others still load. The registry reloads on request (`reload()`), keeps a
 retry board for providers that failed and `retryNow()`, and answers `chat(ref)` and `embedding(ref)` for a `provider/model` reference. The
-example of every type is in `config/ai/*.yaml.example` (copy without `.example`).
+example of every type is in `config/ai/*.yaml.example` (copy without `.example`). Two more files there are for a use, not a type:
+`ask_model.yaml.example` (the model of the Drishti command bar, an `openai_compatible` service) and `server.yaml.example`
+(the console only: it delegates every call to the Drishti server's AI API; the server itself has no such type).
 
 **Answers held to a schema.** A chat request may carry `responseSchema` (a JSON Schema as text) and a `seed`. A model that lists the capability
 `json-schema` (`JSON_SCHEMA`) is sent the schema: Ollama in `format`, the OpenAI-compatible family as `response_format` `json_schema` (strict); the
