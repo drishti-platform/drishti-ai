@@ -1,7 +1,7 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha. Proprietary. All rights reserved. -->
 # Changelog
 
-## 0.10.2 (unreleased)
+## 0.10.2 (2026-12-29)
 
 - Documentation checked against the code: the README, the provider examples and the roadmap.
 
