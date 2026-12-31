@@ -3,8 +3,10 @@
 
 ## 0.10.3 (unreleased)
 
+- **Built on the Drishti API 1.3.0**, the plugin API and kit of the framework it installs with. A Module SDK of that framework holds every
+  artifact Drishti AI names.
 - The local Sutra model's documents name the second Drishti feature that calls it: the local-model application (L1, one page at a time over a
-  server-made plan, off until its ship rule passes). No code change.
+  server-made plan, off until its ship rule passes).
 
 ## 0.10.2 (2026-12-30)
 
