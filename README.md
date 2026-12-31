@@ -50,6 +50,8 @@ no outside service. There is no Python package yet, so no PyCharm project.
 
 ## Compatibility
 
+This is **Drishti AI 0.10.3** (Drishti s15), built on the Drishti API 1.3.0 and Drishti Tools 1.3.1; framework 2.9.11.i15 installs it, and its Module SDK holds every artefact Drishti AI names.
+
 | Needs | Where the pin is |
 |---|---|
 | Drishti Tools | `java/pom.xml` |
