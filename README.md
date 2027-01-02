@@ -2,6 +2,8 @@
 
 # Drishti AI
 
+> Part of **Drishti 2027.1**, limited availability (internal and partner sites): [release page](https://github.com/drishti-platform/drishti-platform/releases) · [known limitations](https://github.com/drishti-platform/drishti/blob/main/docs/KNOWN_LIMITATIONS.md).
+
 Drishti AI is the platform product that holds all AI and MCP code of the Drishti family: model providers and models, the guards around
 every call (masking, budgets, role and rate limits, audit), the MCP client and the Drishti tool packs, and the evaluation harness. It has
 its own repository and its own releases, and it sits beside Rachana, Elements and Lake. Rachana and Elements stay
