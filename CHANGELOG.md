@@ -1,6 +1,11 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha. Proprietary. All rights reserved. -->
 # Changelog
 
+## 0.10.4 (unreleased)
+
+- **Built on the Drishti API 1.4.0**, the plugin API and kit of the framework it installs with (framework 2.9.11.i16). The pin moves; the
+  library is that of 0.10.3.
+
 ## 0.10.3 (2027-01-01)
 
 - **Built on the Drishti API 1.3.0**, the plugin API and kit of the framework it installs with. A Module SDK of that framework holds every
